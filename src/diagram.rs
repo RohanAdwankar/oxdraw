@@ -182,14 +182,15 @@ impl Diagram {
         let mut seen_subgraph_ids: HashSet<String> = HashSet::new();
         let mut subgraph_counter = 0_usize;
 
-        for raw_line in lines {
-            let mut line = raw_line.as_str();
-            line = line.trim();
-            line = line.trim_end_matches(';').trim();
+        for raw_line in lines.flat_map(|line| split_statements(&line)) {
+            let line = raw_line.trim();
             if line.is_empty() {
                 continue;
             }
-            if let Some(rest) = line.strip_prefix("subgraph") {
+            if let Some(rest) = line
+                .strip_prefix("subgraph")
+                .filter(|rest| rest.is_empty() || rest.starts_with(char::is_whitespace))
+            {
                 let (id, label) = parse_subgraph_header(rest)?;
                 if !seen_subgraph_ids.insert(id.clone()) {
                     bail!("duplicate subgraph identifier '{id}'");
@@ -223,6 +224,14 @@ impl Diagram {
                     // a literal "direction LR" node.
                     continue;
                 }
+            }
+
+            if matches!(
+                line.split_whitespace().next(),
+                Some("classDef" | "class" | "style" | "linkStyle" | "click")
+            ) {
+                // Styling and interaction statements have no layout effect.
+                continue;
             }
 
             if let Some(edge) = parse_edge_line(
@@ -5050,8 +5059,8 @@ fn parse_graph_header(line: &str) -> Result<Direction> {
         .ok_or_else(|| anyhow!("empty header line"))?
         .to_ascii_lowercase();
 
-    if keyword != "graph" {
-        bail!("diagram must start with 'graph', found '{keyword}'");
+    if keyword != "graph" && keyword != "flowchart" {
+        bail!("diagram must start with 'graph' or 'flowchart', found '{keyword}'");
     }
 
     let direction_token = parts.next().unwrap_or("TD").trim().to_ascii_uppercase();
@@ -5133,7 +5142,7 @@ fn starts_with_supported_diagram_header(source: &str) -> bool {
             .next()
             .unwrap_or_default()
             .to_ascii_lowercase();
-        return keyword == "graph" || keyword == "gantt";
+        return matches!(keyword.as_str(), "graph" | "flowchart" | "gantt");
     }
 
     false
@@ -5775,6 +5784,24 @@ fn push_gantt_edge(
         kind: EdgeKind::Solid,
         arrow: EdgeArrowDirection::Forward,
     });
+}
+
+/// Splits a line on `;` statement separators that are outside double quotes.
+fn split_statements(line: &str) -> Vec<String> {
+    let mut statements = vec![String::new()];
+    let mut in_quotes = false;
+    for ch in line.chars() {
+        match ch {
+            '"' => in_quotes = !in_quotes,
+            ';' if !in_quotes => {
+                statements.push(String::new());
+                continue;
+            }
+            _ => {}
+        }
+        statements.last_mut().unwrap().push(ch);
+    }
+    statements
 }
 
 fn parse_subgraph_header(raw: &str) -> Result<(String, String)> {
@@ -6532,5 +6559,170 @@ graph TD
             .fold(f32::MIN, f32::max);
 
         assert!(route.iter().any(|point| point.x < min_x || point.x > max_x));
+    }
+
+    #[test]
+    fn flowchart_keyword_is_accepted_like_graph() {
+        let diagram = Diagram::parse("flowchart LR\nA --> B").unwrap();
+        assert!(matches!(diagram.direction, Direction::LeftRight));
+        assert_eq!(diagram.edges.len(), 1);
+    }
+
+    fn parsed_ids_of(diagram: &Diagram) -> Vec<String> {
+        let mut ids: Vec<_> = diagram.nodes.keys().cloned().collect();
+        ids.sort();
+        ids
+    }
+
+    fn parsed_ids(source: &str) -> Vec<String> {
+        parsed_ids_of(&Diagram::parse(source).unwrap())
+    }
+
+    #[test]
+    fn node_ids_starting_with_subgraph_are_not_subgraph_headers() {
+        assert_eq!(
+            parsed_ids("graph TD\nsubgraphs --> subgraph1"),
+            vec!["subgraph1", "subgraphs"]
+        );
+    }
+
+    #[test]
+    fn styling_statements_do_not_become_nodes() {
+        let source = "graph TD\nA --> B\nclassDef hot fill:#f00\nclass A hot\nstyle B fill:#0f0\nlinkStyle 0 stroke:red\nclick A callback";
+        assert_eq!(parsed_ids(source), vec!["A", "B"]);
+    }
+
+    #[test]
+    fn semicolons_separate_statements_on_one_line() {
+        let diagram = Diagram::parse("graph TD\nA --> B; B --> C").unwrap();
+        assert_eq!(
+            parsed_ids("graph TD\nA --> B; B --> C"),
+            vec!["A", "B", "C"]
+        );
+        assert_eq!(diagram.edges.len(), 2);
+    }
+
+    fn edge_pairs(diagram: &Diagram) -> Vec<(String, String)> {
+        let mut pairs: Vec<_> = diagram
+            .edges
+            .iter()
+            .map(|edge| (edge.from.clone(), edge.to.clone()))
+            .collect();
+        pairs.sort();
+        pairs
+    }
+
+    fn pairs(expected: &[(&str, &str)]) -> Vec<(String, String)> {
+        let mut pairs: Vec<_> = expected
+            .iter()
+            .map(|(from, to)| (from.to_string(), to.to_string()))
+            .collect();
+        pairs.sort();
+        pairs
+    }
+
+    #[test]
+    fn realistic_flowchart_header_diagram_parses() {
+        let diagram = Diagram::parse(
+            "flowchart LR
+    client[Client] --> api[API gateway]
+    api --> auth{Authenticated?}
+    auth -->|yes| svc[Orders service]
+    auth -->|no| deny[401 response]
+    svc --> db[(Orders DB)]
+",
+        )
+        .unwrap();
+        assert!(matches!(diagram.direction, Direction::LeftRight));
+        assert_eq!(
+            parsed_ids_of(&diagram),
+            ["api", "auth", "client", "db", "deny", "svc"]
+        );
+        assert_eq!(
+            edge_pairs(&diagram),
+            pairs(&[
+                ("client", "api"),
+                ("api", "auth"),
+                ("auth", "svc"),
+                ("auth", "deny"),
+                ("svc", "db")
+            ])
+        );
+    }
+
+    #[test]
+    fn realistic_diagram_with_subgraph_prefixed_ids_parses() {
+        let diagram = Diagram::parse(
+            "graph TD
+    subgraph pipeline[\"Build pipeline\"]
+        lint --> test
+        test --> package
+    end
+    subgraph_cache[(Build cache)] --> lint
+    package --> subgraphs_registry[Artifact registry]
+",
+        )
+        .unwrap();
+        assert_eq!(
+            parsed_ids_of(&diagram),
+            [
+                "lint",
+                "package",
+                "subgraph_cache",
+                "subgraphs_registry",
+                "test"
+            ]
+        );
+        assert_eq!(diagram.subgraphs.len(), 1);
+        assert_eq!(diagram.subgraphs[0].label, "Build pipeline");
+        assert_eq!(
+            edge_pairs(&diagram),
+            pairs(&[
+                ("lint", "test"),
+                ("test", "package"),
+                ("subgraph_cache", "lint"),
+                ("package", "subgraphs_registry")
+            ])
+        );
+    }
+
+    #[test]
+    fn realistic_diagram_with_styling_block_only_has_real_nodes() {
+        let diagram = Diagram::parse(
+            "graph LR
+    A[Commit] --> B[CI]
+    B --> C{Green?}
+    C -->|yes| D[Deploy]
+    C -->|no| E[Notify author]
+
+    classDef good fill:#d4f8d4,stroke:#2d3748
+    classDef bad fill:#f8d4d4,stroke:#2d3748
+    class D good
+    class E bad
+    style A fill:#fff7cc
+    linkStyle 0 stroke:#2d3748
+    click D \"https://example.com/deploys\"
+",
+        )
+        .unwrap();
+        assert_eq!(parsed_ids_of(&diagram), ["A", "B", "C", "D", "E"]);
+        assert_eq!(diagram.edges.len(), 4);
+    }
+
+    #[test]
+    fn realistic_diagram_with_semicolon_separated_statements_parses() {
+        let diagram = Diagram::parse(
+            "graph LR
+    A[Request] --> B[Validate]; B --> C[Process]; C --> D[Respond]
+    B --> E[Reject]; E --> D
+",
+        )
+        .unwrap();
+        assert_eq!(parsed_ids_of(&diagram), ["A", "B", "C", "D", "E"]);
+        assert_eq!(
+            edge_pairs(&diagram),
+            pairs(&[("A", "B"), ("B", "C"), ("C", "D"), ("B", "E"), ("E", "D")])
+        );
+        assert_eq!(diagram.nodes["B"].label, "Validate");
     }
 }
