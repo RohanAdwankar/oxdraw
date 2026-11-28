@@ -228,6 +228,14 @@ impl Diagram {
                 }
             }
 
+            if matches!(
+                line.split_whitespace().next(),
+                Some("classDef" | "class" | "style" | "linkStyle" | "click")
+            ) {
+                // Styling and interaction statements have no layout effect.
+                continue;
+            }
+
             if let Some(edge) = parse_edge_line(
                 line,
                 &mut nodes,
@@ -6557,5 +6565,11 @@ graph TD
             parsed_ids("graph TD\nsubgraphs --> subgraph1"),
             vec!["subgraph1", "subgraphs"]
         );
+    }
+
+    #[test]
+    fn styling_statements_do_not_become_nodes() {
+        let source = "graph TD\nA --> B\nclassDef hot fill:#f00\nclass A hot\nstyle B fill:#0f0\nlinkStyle 0 stroke:red\nclick A callback";
+        assert_eq!(parsed_ids(source), vec!["A", "B"]);
     }
 }
