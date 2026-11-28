@@ -212,6 +212,19 @@ impl Diagram {
                 continue;
             }
 
+            if let Some(rest) = line.strip_prefix("direction") {
+                let token = rest.trim().to_ascii_uppercase();
+                if matches!(token.as_str(), "TD" | "TB" | "BT" | "LR" | "RL") {
+                    // Mermaid's per-subgraph `direction <TD|BT|LR|RL>` directive.
+                    // oxdraw's layout engine only honors a single top-level
+                    // direction, so there is nothing to apply yet, but the
+                    // directive must still be consumed here instead of falling
+                    // through to node parsing, which previously turned it into
+                    // a literal "direction LR" node.
+                    continue;
+                }
+            }
+
             if let Some(edge) = parse_edge_line(
                 line,
                 &mut nodes,
@@ -6342,6 +6355,31 @@ graph TD
             .expect("expected inline labeled edge");
         assert_eq!(yes_edge.from, "A");
         assert_eq!(yes_edge.to, "B");
+    }
+
+    #[test]
+    fn subgraph_direction_directive_does_not_become_a_node() {
+        let source = r#"
+graph LR
+    subgraph s1["Chat agent"]
+    direction LR
+    A["user message"] --> B["wakes the model"]
+    end
+"#;
+
+        let diagram = Diagram::parse(source).expect("diagram parse should succeed");
+        assert_eq!(
+            diagram.nodes.len(),
+            2,
+            "expected only the two declared nodes"
+        );
+        assert!(
+            !diagram
+                .nodes
+                .values()
+                .any(|node| node.label.eq_ignore_ascii_case("direction LR")),
+            "the 'direction LR' directive must not be parsed as a node"
+        );
     }
 
     #[test]
