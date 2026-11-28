@@ -182,10 +182,8 @@ impl Diagram {
         let mut seen_subgraph_ids: HashSet<String> = HashSet::new();
         let mut subgraph_counter = 0_usize;
 
-        for raw_line in lines {
-            let mut line = raw_line.as_str();
-            line = line.trim();
-            line = line.trim_end_matches(';').trim();
+        for raw_line in lines.flat_map(|line| split_statements(&line)) {
+            let line = raw_line.trim();
             if line.is_empty() {
                 continue;
             }
@@ -5788,6 +5786,24 @@ fn push_gantt_edge(
     });
 }
 
+/// Splits a line on `;` statement separators that are outside double quotes.
+fn split_statements(line: &str) -> Vec<String> {
+    let mut statements = vec![String::new()];
+    let mut in_quotes = false;
+    for ch in line.chars() {
+        match ch {
+            '"' => in_quotes = !in_quotes,
+            ';' if !in_quotes => {
+                statements.push(String::new());
+                continue;
+            }
+            _ => {}
+        }
+        statements.last_mut().unwrap().push(ch);
+    }
+    statements
+}
+
 fn parse_subgraph_header(raw: &str) -> Result<(String, String)> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
@@ -6571,5 +6587,15 @@ graph TD
     fn styling_statements_do_not_become_nodes() {
         let source = "graph TD\nA --> B\nclassDef hot fill:#f00\nclass A hot\nstyle B fill:#0f0\nlinkStyle 0 stroke:red\nclick A callback";
         assert_eq!(parsed_ids(source), vec!["A", "B"]);
+    }
+
+    #[test]
+    fn semicolons_separate_statements_on_one_line() {
+        let diagram = Diagram::parse("graph TD\nA --> B; B --> C").unwrap();
+        assert_eq!(
+            parsed_ids("graph TD\nA --> B; B --> C"),
+            vec!["A", "B", "C"]
+        );
+        assert_eq!(diagram.edges.len(), 2);
     }
 }
