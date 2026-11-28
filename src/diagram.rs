@@ -212,6 +212,19 @@ impl Diagram {
                 continue;
             }
 
+            if let Some(rest) = line.strip_prefix("direction") {
+                let token = rest.trim().to_ascii_uppercase();
+                if matches!(token.as_str(), "TD" | "TB" | "BT" | "LR" | "RL") {
+                    // Mermaid's per-subgraph `direction <TD|BT|LR|RL>` directive.
+                    // oxdraw's layout engine only honors a single top-level
+                    // direction, so there is nothing to apply yet, but the
+                    // directive must still be consumed here instead of falling
+                    // through to node parsing, which previously turned it into
+                    // a literal "direction LR" node.
+                    continue;
+                }
+            }
+
             if let Some(edge) = parse_edge_line(
                 line,
                 &mut nodes,
@@ -3914,9 +3927,10 @@ impl EdgeKind {
             (EdgeKind::Invisible, _) => "~~~",
             (EdgeKind::Thick, EdgeArrowDirection::None) => "===",
             (EdgeKind::Thick, _) => "==>",
-            (EdgeKind::Dashed, EdgeArrowDirection::None) => "-.->",
+            (EdgeKind::Dashed, EdgeArrowDirection::Both) => "<-.->",
             (EdgeKind::Dashed, _) => "-.->",
             (EdgeKind::Solid, EdgeArrowDirection::None) => "---",
+            (EdgeKind::Solid, EdgeArrowDirection::Both) => "<-->",
             (EdgeKind::Solid, _) => "-->",
         }
     }
@@ -5994,14 +6008,8 @@ fn parse_edge_line(
     node_membership: &mut HashMap<String, Vec<String>>,
     subgraph_stack: &mut Vec<SubgraphBuilder>,
 ) -> Result<Option<Edge>> {
-    const EDGE_PATTERNS: [(&str, EdgeKind, EdgeArrowDirection, Option<&str>); 4] = [
+    const EDGE_PATTERNS: [(&str, EdgeKind, EdgeArrowDirection, Option<&str>); 3] = [
         ("-.->", EdgeKind::Dashed, EdgeArrowDirection::Forward, None),
-        (
-            "<-->",
-            EdgeKind::Solid,
-            EdgeArrowDirection::Both,
-            Some("--"),
-        ),
         (
             "-->",
             EdgeKind::Solid,
@@ -6019,7 +6027,7 @@ fn parse_edge_line(
         }
     }
 
-    let Some((lhs, rhs, kind, arrow, inline_prefix)) = parts else {
+    let Some((lhs, rhs, kind, mut arrow, inline_prefix)) = parts else {
         return Ok(None);
     };
 
@@ -6046,6 +6054,11 @@ fn parse_edge_line(
         }
         rhs
     };
+
+    if let (EdgeArrowDirection::Forward, Some(rest)) = (arrow, from_segment.strip_suffix('<')) {
+        arrow = EdgeArrowDirection::Both;
+        from_segment = rest.trim_end();
+    }
 
     let (from_id, _) = intern_node(from_segment, nodes, order)?;
     record_node_membership(&from_id, subgraph_stack, node_membership);
@@ -6345,6 +6358,31 @@ graph TD
     }
 
     #[test]
+    fn subgraph_direction_directive_does_not_become_a_node() {
+        let source = r#"
+graph LR
+    subgraph s1["Chat agent"]
+    direction LR
+    A["user message"] --> B["wakes the model"]
+    end
+"#;
+
+        let diagram = Diagram::parse(source).expect("diagram parse should succeed");
+        assert_eq!(
+            diagram.nodes.len(),
+            2,
+            "expected only the two declared nodes"
+        );
+        assert!(
+            !diagram
+                .nodes
+                .values()
+                .any(|node| node.label.eq_ignore_ascii_case("direction LR")),
+            "the 'direction LR' directive must not be parsed as a node"
+        );
+    }
+
+    #[test]
     fn parses_bidirectional_edges_and_quoted_labels() {
         let diagram = Diagram::parse("graph TD\nA[\"From\"] <-->|\"sync\"| B[\"To\"]")
             .expect("diagram parse should succeed");
@@ -6354,6 +6392,35 @@ graph TD
         assert_eq!(diagram.nodes["B"].label, "To");
         assert_eq!(diagram.edges[0].arrow, EdgeArrowDirection::Both);
         assert_eq!(diagram.edges[0].label.as_deref(), Some("sync"));
+    }
+
+    #[test]
+    fn parses_bidirectional_edge_variants() {
+        for (line, kind, label) in [
+            ("A <--> B", EdgeKind::Solid, None),
+            ("A <-->|sync| B", EdgeKind::Solid, Some("sync")),
+            ("A <-- sync --> B", EdgeKind::Solid, Some("sync")),
+            ("A <-.-> B", EdgeKind::Dashed, None),
+            ("A <-.->|sync| B", EdgeKind::Dashed, Some("sync")),
+        ] {
+            let diagram = Diagram::parse(&format!("graph TD\n{line}")).expect(line);
+            assert_eq!(diagram.nodes.len(), 2, "{line}");
+            let edge = &diagram.edges[0];
+            assert_eq!((edge.from.as_str(), edge.to.as_str()), ("A", "B"), "{line}");
+            assert_eq!(edge.arrow, EdgeArrowDirection::Both, "{line}");
+            assert_eq!(edge.kind, kind, "{line}");
+            assert_eq!(edge.label.as_deref(), label, "{line}");
+        }
+    }
+
+    #[test]
+    fn bidirectional_edges_survive_serialization() {
+        for line in ["A <--> B", "A <-.-> B"] {
+            let diagram = Diagram::parse(&format!("graph TD\n{line}")).unwrap();
+            let reparsed = Diagram::parse(&diagram.to_definition()).unwrap();
+            assert_eq!(reparsed.edges[0].arrow, EdgeArrowDirection::Both, "{line}");
+            assert_eq!(reparsed.edges[0].kind, diagram.edges[0].kind, "{line}");
+        }
     }
 
     #[test]

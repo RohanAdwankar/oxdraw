@@ -20,28 +20,28 @@
     <text x="591.8" y="209.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">interacts with</text>
   </g>
   </g>
-  <g class="edge" data-id="App --&gt; Auth">
+  <g class="edge" data-id="App &lt;--&gt; Auth">
   <polyline points="502.6,289.8 217.2,369.0 217.2,397.0" fill="none" stroke="#2d3748" stroke-width="2" marker-start="url(#arrow-start)" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="124.1" y="355.0" width="186.2" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
     <text x="217.2" y="369.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">sign in / token refresh</text>
   </g>
   </g>
-  <g class="edge" data-id="App --&gt; API">
+  <g class="edge" data-id="App &lt;--&gt; API">
   <polyline points="566.0,292.0 492.6,369.0 492.6,397.0" fill="none" stroke="#2d3748" stroke-width="2" marker-start="url(#arrow-start)" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="414.3" y="355.0" width="156.6" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
     <text x="492.6" y="369.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">authenticated HTTPS</text>
   </g>
   </g>
-  <g class="edge" data-id="API --&gt; SQL">
+  <g class="edge" data-id="API &lt;--&gt; SQL">
   <polyline points="469.3,452.0 400.8,531.6 400.8,563.0" fill="none" stroke="#2d3748" stroke-width="2" marker-start="url(#arrow-start)" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="322.5" y="517.6" width="156.6" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
     <text x="400.8" y="531.6" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">reads / writes data</text>
   </g>
   </g>
-  <g class="edge" data-id="App --&gt; Blob">
+  <g class="edge" data-id="App &lt;--&gt; Blob">
   <polyline points="637.5,292.0 768.0,369.0 768.0,397.0" fill="none" stroke="#2d3748" stroke-width="2" marker-start="url(#arrow-start)" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="686.0" y="355.0" width="164.0" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />

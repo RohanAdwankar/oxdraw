@@ -1,0 +1,29 @@
+graph TB
+    subgraph Setup["When a pod starts"]
+        K["Kubelet: start this pod"]
+        R["Containerd: prepare pod network namespace"]
+        C["Calico CNI plugin"]
+        I["IP allocator<br/>Calico IPAM or another allocator"]
+
+        K --> R
+        R -->|"CNI request: connect this pod"| C
+        C --> I
+    end
+
+    subgraph Network["Network objects on the node"]
+        P["Pod eth0<br/>virtual NIC + assigned IP"]
+        V["Host-side virtual NIC"]
+        L["Linux forwarding + policy rules"]
+        N["Physical NIC"]
+        O["Other nodes and their pods"]
+
+        P <-->|"veth pair: a virtual cable"| V
+        V <--> L
+        L <--> N
+        N <-->|"physical network"| O
+    end
+
+    C -.->|"creates / configures"| P
+    C -.->|"creates / configures"| V
+    A["Calico node agents"]
+    A -.->|"maintain routes and enforce policy"| L
