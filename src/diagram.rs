@@ -5050,8 +5050,8 @@ fn parse_graph_header(line: &str) -> Result<Direction> {
         .ok_or_else(|| anyhow!("empty header line"))?
         .to_ascii_lowercase();
 
-    if keyword != "graph" {
-        bail!("diagram must start with 'graph', found '{keyword}'");
+    if keyword != "graph" && keyword != "flowchart" {
+        bail!("diagram must start with 'graph' or 'flowchart', found '{keyword}'");
     }
 
     let direction_token = parts.next().unwrap_or("TD").trim().to_ascii_uppercase();
@@ -5133,7 +5133,7 @@ fn starts_with_supported_diagram_header(source: &str) -> bool {
             .next()
             .unwrap_or_default()
             .to_ascii_lowercase();
-        return keyword == "graph" || keyword == "gantt";
+        return matches!(keyword.as_str(), "graph" | "flowchart" | "gantt");
     }
 
     false
@@ -6532,5 +6532,12 @@ graph TD
             .fold(f32::MIN, f32::max);
 
         assert!(route.iter().any(|point| point.x < min_x || point.x > max_x));
+    }
+
+    #[test]
+    fn flowchart_keyword_is_accepted_like_graph() {
+        let diagram = Diagram::parse("flowchart LR\nA --> B").unwrap();
+        assert!(matches!(diagram.direction, Direction::LeftRight));
+        assert_eq!(diagram.edges.len(), 1);
     }
 }
