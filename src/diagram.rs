@@ -189,7 +189,10 @@ impl Diagram {
             if line.is_empty() {
                 continue;
             }
-            if let Some(rest) = line.strip_prefix("subgraph") {
+            if let Some(rest) = line
+                .strip_prefix("subgraph")
+                .filter(|rest| rest.is_empty() || rest.starts_with(char::is_whitespace))
+            {
                 let (id, label) = parse_subgraph_header(rest)?;
                 if !seen_subgraph_ids.insert(id.clone()) {
                     bail!("duplicate subgraph identifier '{id}'");
@@ -6539,5 +6542,20 @@ graph TD
         let diagram = Diagram::parse("flowchart LR\nA --> B").unwrap();
         assert!(matches!(diagram.direction, Direction::LeftRight));
         assert_eq!(diagram.edges.len(), 1);
+    }
+
+    fn parsed_ids(source: &str) -> Vec<String> {
+        let diagram = Diagram::parse(source).unwrap();
+        let mut ids: Vec<_> = diagram.nodes.keys().cloned().collect();
+        ids.sort();
+        ids
+    }
+
+    #[test]
+    fn node_ids_starting_with_subgraph_are_not_subgraph_headers() {
+        assert_eq!(
+            parsed_ids("graph TD\nsubgraphs --> subgraph1"),
+            vec!["subgraph1", "subgraphs"]
+        );
     }
 }
