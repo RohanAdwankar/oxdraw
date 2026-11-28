@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="992" height="1748" viewBox="0 0 992 1748" font-family="Inter, system-ui, sans-serif">
+  <defs>
+        <marker id="arrow-end" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="strokeWidth">
+            <path d="M1,1 L6,4 L1,7 z" fill="context-stroke" />
+        </marker>
+        <marker id="arrow-start" markerWidth="8" markerHeight="8" refX="2" refY="4" orient="auto" markerUnits="strokeWidth">
+            <path d="M7,1 L2,4 L7,7 z" fill="context-stroke" />
+        </marker>
+  </defs>
+  <rect width="100%" height="100%" fill="white" />
+  <g class="subgraph" data-id="Setup">
+    <rect x="106.7" y="80.0" width="459.4" height="666.0" rx="16" ry="16" fill="#edf2f7" fill-opacity="0.7" stroke="#a0aec0" stroke-width="1.5" />
+    <text x="126.7" y="100.0" fill="#2d3748" font-size="14" font-weight="600" text-anchor="start" dominant-baseline="hanging">When a pod starts</text>
+  </g>
+  <g class="subgraph" data-id="Network">
+    <rect x="436.7" y="842.0" width="385.4" height="826.0" rx="16" ry="16" fill="#edf2f7" fill-opacity="0.7" stroke="#a0aec0" stroke-width="1.5" />
+    <text x="602.3" y="862.0" fill="#2d3748" font-size="14" font-weight="600" text-anchor="start" dominant-baseline="hanging">Network objects on the node</text>
+  </g>
+  <g class="edge" data-id="K --&gt; R">
+  <line x1="336.4" y1="214.0" x2="336.4" y2="323.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  </g>
+  <g class="edge" data-id="R --&gt; C">
+  <polyline points="336.4,374.0 336.4,453.0 336.4,483.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  <g pointer-events="none">
+    <rect x="221.1" y="439.0" width="230.6" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
+    <text x="336.4" y="453.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">CNI request: connect this pod</text>
+  </g>
+  </g>
+  <g class="edge" data-id="C --&gt; I">
+  <line x1="336.4" y1="534.0" x2="336.4" y2="643.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  </g>
+  <g class="edge" data-id="P &lt;--&gt; V">
+  <polyline points="629.4,980.0 629.4,1058.3 629.4,1089.0" fill="none" stroke="#2d3748" stroke-width="2" marker-start="url(#arrow-start)" marker-end="url(#arrow-end)" />
+  <g pointer-events="none">
+    <rect x="525.2" y="1044.3" width="208.4" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
+    <text x="629.4" y="1058.3" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">veth pair: a virtual cable</text>
+  </g>
+  </g>
+  <g class="edge" data-id="V &lt;--&gt; L">
+  <line x1="629.4" y1="1140.0" x2="629.4" y2="1249.0" stroke="#2d3748" stroke-width="2" marker-start="url(#arrow-start)" marker-end="url(#arrow-end)" />
+  </g>
+  <g class="edge" data-id="L &lt;--&gt; N">
+  <line x1="629.4" y1="1300.0" x2="629.4" y2="1409.0" stroke="#2d3748" stroke-width="2" marker-start="url(#arrow-start)" marker-end="url(#arrow-end)" />
+  </g>
+  <g class="edge" data-id="N &lt;--&gt; O">
+  <polyline points="629.4,1460.0 629.4,1539.0 629.4,1569.0" fill="none" stroke="#2d3748" stroke-width="2" marker-start="url(#arrow-start)" marker-end="url(#arrow-end)" />
+  <g pointer-events="none">
+    <rect x="562.2" y="1525.0" width="134.4" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
+    <text x="629.4" y="1539.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">physical network</text>
+  </g>
+  </g>
+  <g class="edge" data-id="C -.-&gt; P">
+  <polyline points="243.5,509.0 162.0,509.0 162.0,797.6 629.4,797.6 629.4,925.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" stroke-dasharray="8 6" />
+  <g pointer-events="none">
+    <rect x="80.0" y="783.6" width="164.0" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
+    <text x="162.0" y="797.6" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">creates / configures</text>
+  </g>
+  </g>
+  <g class="edge" data-id="C -.-&gt; V">
+  <polyline points="429.3,509.0 510.8,509.0 510.8,902.9 629.4,902.9 480.9,902.9 480.9,1115.0 520.7,1115.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" stroke-dasharray="8 6" />
+  <g pointer-events="none">
+    <rect x="428.8" y="888.9" width="164.0" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
+    <text x="510.8" y="902.9" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">creates / configures</text>
+  </g>
+  </g>
+  <g class="edge" data-id="A -.-&gt; L">
+  <polyline points="707.8,214.0 629.4,894.9 777.9,894.9 777.9,1275.0 775.1,1275.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" stroke-dasharray="8 6" />
+  <g pointer-events="none">
+    <rect x="644.1" y="880.9" width="267.6" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
+    <text x="777.9" y="894.9" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">maintain routes and enforce policy</text>
+  </g>
+  </g>
+  <g class="node" data-id="K">
+  <rect x="221.3" y="164.0" width="230.2" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
+  <text x="336.4" y="189.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Kubelet: start this pod</text>
+  </g>
+  <g class="node" data-id="R">
+  <rect x="154.7" y="324.0" width="363.4" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
+  <text x="336.4" y="349.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Containerd: prepare pod network namespace</text>
+  </g>
+  <g class="node" data-id="C">
+  <rect x="243.5" y="484.0" width="185.8" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
+  <text x="336.4" y="509.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Calico CNI plugin</text>
+  </g>
+  <g class="node" data-id="I">
+  <rect x="188.0" y="644.0" width="296.8" height="54.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
+  <text x="336.4" fill="#1a202c" font-size="14" text-anchor="middle">
+    <tspan x="336.4" y="663.0" dominant-baseline="middle">IP allocator</tspan>
+    <tspan x="336.4" y="679.0" dominant-baseline="middle">Calico IPAM or another allocator</tspan>
+  </text>
+  </g>
+  <g class="node" data-id="P">
+  <rect x="506.9" y="926.0" width="245.0" height="54.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
+  <text x="629.4" fill="#1a202c" font-size="14" text-anchor="middle">
+    <tspan x="629.4" y="945.0" dominant-baseline="middle">Pod eth0</tspan>
+    <tspan x="629.4" y="961.0" dominant-baseline="middle">virtual NIC + assigned IP</tspan>
+  </text>
+  </g>
+  <g class="node" data-id="V">
+  <rect x="521.7" y="1090.0" width="215.4" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
+  <text x="629.4" y="1115.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Host-side virtual NIC</text>
+  </g>
+  <g class="node" data-id="L">
+  <rect x="484.7" y="1250.0" width="289.4" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
+  <text x="629.4" y="1275.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Linux forwarding + policy rules</text>
+  </g>
+  <g class="node" data-id="N">
+  <rect x="555.0" y="1410.0" width="148.8" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
+  <text x="629.4" y="1435.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Physical NIC</text>
+  </g>
+  <g class="node" data-id="O">
+  <rect x="503.2" y="1570.0" width="252.4" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
+  <text x="629.4" y="1595.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Other nodes and their pods</text>
+  </g>
+  <g class="node" data-id="A">
+  <rect x="614.1" y="164.0" width="193.2" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
+  <text x="710.7" y="189.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Calico node agents</text>
+  </g>
+</svg>
