@@ -12,7 +12,11 @@ import { createWasmEditor, type WasmEditorCore } from "./wasmEditor";
 type Mode = "server" | "local";
 const MODE: Mode = process.env.NEXT_PUBLIC_OXDRAW_MODE === "local" ? "local" : "server";
 
-const API_BASE = process.env.NEXT_PUBLIC_OXDRAW_API ?? "http://127.0.0.1:5151";
+// The bundled UI is served by the same `oxdraw --edit` process that answers the API, so on any
+// host or port it must call back to its own origin. Only `next dev` runs on a different port.
+const API_BASE =
+  process.env.NEXT_PUBLIC_OXDRAW_API ??
+  (process.env.NODE_ENV === "development" ? "http://127.0.0.1:5151" : "");
 const LOCAL_SOURCE_KEY = "oxdraw.local.source.v1";
 const LOCAL_BACKGROUND_KEY = "oxdraw.local.background.v1";
 const LOCAL_SOURCE_PATH = "playground.mmd";
@@ -648,12 +652,12 @@ export async function openInEditor(file: string, line?: number, editor: string =
   if (MODE === "local") {
     throw new Error("Open in editor is not available in local mode.");
   }
-  const response = await fetch(`${API_BASE}/api/open-in-editor`, {
+  const response = await fetch(`${API_BASE}/api/codemap/open`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ file, line, editor }),
+    body: JSON.stringify({ path: file, line, editor }),
   });
 
   if (!response.ok) {
