@@ -83,6 +83,8 @@ pub struct GanttData {
 
 #[derive(Debug, Clone)]
 pub struct GanttTask {
+    pub source_line: usize,
+    pub explicit_id: bool,
     pub id: String,
     pub label: String,
     pub section_index: usize,
@@ -125,11 +127,12 @@ impl Diagram {
     pub fn parse(definition: &str) -> Result<Self> {
         let definition = &definition[mermaid_range(definition)];
         let mut image_comments: HashMap<String, NodeImage> = HashMap::new();
-        let mut content_lines: Vec<String> = Vec::new();
+        let mut content_lines = Vec::new();
+        let mut line_numbers = Vec::new();
         let mut in_frontmatter = false;
         let mut seen_content = false;
 
-        for raw_line in definition.lines() {
+        for (line_number, raw_line) in definition.lines().enumerate() {
             let trimmed = raw_line.trim();
             if trimmed.is_empty() {
                 continue;
@@ -151,6 +154,7 @@ impl Diagram {
                 continue;
             }
 
+            line_numbers.push(line_number);
             content_lines.push(trimmed.to_string());
             seen_content = true;
         }
@@ -168,7 +172,10 @@ impl Diagram {
             .to_ascii_lowercase();
 
         if keyword == "gantt" {
-            return parse_gantt_diagram(lines.collect(), &definition);
+            return parse_gantt_diagram(
+                line_numbers.into_iter().skip(1).zip(lines).collect(),
+                &definition,
+            );
         }
 
         let direction = parse_graph_header(&header)?;
@@ -2882,6 +2889,19 @@ impl Diagram {
     }
 
     pub fn remove_node(&mut self, node_id: &str) -> bool {
+        if let DiagramKind::Gantt(data) = &self.kind {
+            let Some(task) = data.tasks.iter().find(|task| task.id == node_id) else {
+                return false;
+            };
+            let mut lines: Vec<_> = data.original_source.split_inclusive('\n').collect();
+            lines.remove(task.source_line);
+            // Rebuild generated IDs and reject edits leaving an invalid schedule.
+            let Ok(updated) = Self::parse(&lines.concat()) else {
+                return false;
+            };
+            *self = updated;
+            return true;
+        }
         let existed = self.nodes.remove(node_id).is_some();
         if existed {
             self.order.retain(|id| id != node_id);
@@ -5156,7 +5176,7 @@ fn starts_with_supported_diagram_header(source: &str) -> bool {
     false
 }
 
-fn parse_gantt_diagram(lines: Vec<String>, original_source: &str) -> Result<Diagram> {
+fn parse_gantt_diagram(lines: Vec<(usize, String)>, original_source: &str) -> Result<Diagram> {
     let mut nodes: HashMap<String, Node> = HashMap::new();
     let mut order: Vec<String> = Vec::new();
     let mut edges: Vec<Edge> = Vec::new();
@@ -5179,7 +5199,7 @@ fn parse_gantt_diagram(lines: Vec<String>, original_source: &str) -> Result<Diag
     let mut gantt_start_by_id: HashMap<String, f64> = HashMap::new();
     let mut gantt_end_by_id: HashMap<String, f64> = HashMap::new();
 
-    for raw_line in lines {
+    for (source_line, raw_line) in lines {
         let mut line = raw_line.trim();
         if line.is_empty() || line.starts_with("%%") {
             continue;
@@ -5328,6 +5348,7 @@ fn parse_gantt_diagram(lines: Vec<String>, original_source: &str) -> Result<Diag
             node_membership.insert(node_id.clone(), Vec::new());
         }
 
+        let explicit_id = explicit_task_id.is_some();
         if let Some(explicit) = explicit_task_id {
             logical_id_to_node.insert(explicit, node_id.clone());
         }
@@ -5372,6 +5393,8 @@ fn parse_gantt_diagram(lines: Vec<String>, original_source: &str) -> Result<Diag
         }
 
         gantt_tasks.push(GanttTask {
+            source_line,
+            explicit_id,
             id: node_id.clone(),
             label: task_title.to_string(),
             section_index: current_section.unwrap_or(0),
