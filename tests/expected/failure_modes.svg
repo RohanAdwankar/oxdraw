@@ -12,7 +12,7 @@
   <g class="edge" data-id="Start --&gt; Check">
   <line x1="240.0" y1="298.4" x2="339.8" y2="330.2" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   </g>
-  <g class="edge" data-id="Check --&gt; Rollback">
+  <g class="edge" data-id="Check --&gt; Rollback |No|">
   <polyline points="444.8,319.0 456.6,306.5 535.6,282.7 614.5,258.9 677.4,273.4" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="517.6" y="268.7" width="36.0" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
@@ -25,7 +25,7 @@
   <g class="edge" data-id="Notify --&gt; Start">
   <polyline points="910.2,248.4 741.9,80.0 548.5,80.0 355.2,80.0 187.5,247.6" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   </g>
-  <g class="edge" data-id="Check --&gt; Monitor">
+  <g class="edge" data-id="Check --&gt; Monitor |Yes|">
   <polyline points="444.8,387.7 456.6,400.2 535.6,424.0 614.5,447.8 677.4,433.4" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="516.5" y="410.0" width="38.2" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
@@ -35,14 +35,14 @@
   <g class="edge" data-id="Monitor --&gt; Incident">
   <line x1="774.0" y1="433.4" x2="793.0" y2="433.4" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   </g>
-  <g class="edge" data-id="Incident --&gt; Success">
+  <g class="edge" data-id="Incident --&gt; Success |No|">
   <line x1="980.6" y1="403.5" x2="1139.4" y2="298.9" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="1042.0" y="327.2" width="36.0" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
     <text x="1060.0" y="341.2" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">No</text>
   </g>
   </g>
-  <g class="edge" data-id="Incident --&gt; Runbook">
+  <g class="edge" data-id="Incident --&gt; Runbook |Yes|">
   <polyline points="981.4,463.0 1050.7,507.4 1056.7,507.4 1062.7,507.4 1138.3,458.9" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="1037.6" y="493.4" width="38.2" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />

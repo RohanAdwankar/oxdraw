@@ -9,7 +9,7 @@
         </marker>
   </defs>
   <rect width="100%" height="100%" fill="white" />
-  <g class="edge" data-id="A --&gt; B">
+  <g class="edge" data-id="A --&gt; B |Think|">
   <polyline points="310.0,130.0 310.0,209.0 310.0,239.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="283.5" y="195.0" width="53.0" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
@@ -19,21 +19,21 @@
   <g class="edge" data-id="B --&gt; C">
   <line x1="310.0" y1="290.0" x2="310.0" y2="380.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   </g>
-  <g class="edge" data-id="C -.-&gt; D">
+  <g class="edge" data-id="C -.-&gt; D |Simple|">
   <polyline points="275.6,447.4 150.0,529.0 150.0,559.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" stroke-dasharray="8 6" />
   <g pointer-events="none">
     <rect x="119.8" y="515.0" width="60.4" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
     <text x="150.0" y="529.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">Simple</text>
   </g>
   </g>
-  <g class="edge" data-id="C -.-&gt; E">
+  <g class="edge" data-id="C -.-&gt; E |AI|">
   <polyline points="310.0,469.0 310.0,529.0 310.0,559.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" stroke-dasharray="8 6" />
   <g pointer-events="none">
     <rect x="292.0" y="515.0" width="36.0" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
     <text x="310.0" y="529.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">AI</text>
   </g>
   </g>
-  <g class="edge" data-id="C -.-&gt; F">
+  <g class="edge" data-id="C -.-&gt; F |Fast|">
   <polyline points="344.4,447.4 470.0,529.0 470.0,559.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" stroke-dasharray="8 6" />
   <g pointer-events="none">
     <rect x="447.2" y="515.0" width="45.6" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />

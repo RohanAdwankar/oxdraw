@@ -12,7 +12,7 @@
   <g class="edge" data-id="Start --&gt; Process">
   <line x1="230.7" y1="130.0" x2="230.7" y2="241.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   </g>
-  <g class="edge" data-id="Process --&gt; Decision">
+  <g class="edge" data-id="Process --&gt; Decision |Edge&lt;br&gt;label|">
   <polyline points="230.7,296.0 230.7,375.6 230.7,433.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="204.2" y="353.6" width="53.0" height="44.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
@@ -22,7 +22,7 @@
     </text>
   </g>
   </g>
-  <g class="edge" data-id="Decision --&gt; Success">
+  <g class="edge" data-id="Decision --&gt; Success |Yes&lt;br /&gt;Option|">
   <polyline points="200.5,472.8 150.0,539.6 150.0,569.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="119.8" y="517.6" width="60.4" height="44.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
@@ -32,7 +32,7 @@
     </text>
   </g>
   </g>
-  <g class="edge" data-id="Decision -.-&gt; Retry">
+  <g class="edge" data-id="Decision -.-&gt; Retry |No&lt;br /&gt;Path|">
   <polyline points="260.7,473.0 310.7,539.6 310.7,569.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" stroke-dasharray="8 6" />
   <g pointer-events="none">
     <rect x="287.9" y="517.6" width="45.6" height="44.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />

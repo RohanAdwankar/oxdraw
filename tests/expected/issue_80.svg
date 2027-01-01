@@ -20,7 +20,7 @@
   <g class="edge" data-id="K --&gt; R">
   <line x1="336.4" y1="214.0" x2="336.4" y2="323.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   </g>
-  <g class="edge" data-id="R --&gt; C">
+  <g class="edge" data-id="R --&gt; C |CNI request: connect this pod|">
   <polyline points="336.4,374.0 336.4,453.0 336.4,483.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="221.1" y="439.0" width="230.6" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
@@ -30,7 +30,7 @@
   <g class="edge" data-id="C --&gt; I">
   <line x1="336.4" y1="534.0" x2="336.4" y2="643.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   </g>
-  <g class="edge" data-id="P &lt;--&gt; V">
+  <g class="edge" data-id="P &lt;--&gt; V |veth pair: a virtual cable|">
   <polyline points="629.4,980.0 629.4,1058.3 629.4,1089.0" fill="none" stroke="#2d3748" stroke-width="2" marker-start="url(#arrow-start)" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="525.2" y="1044.3" width="208.4" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
@@ -43,28 +43,28 @@
   <g class="edge" data-id="L &lt;--&gt; N">
   <line x1="629.4" y1="1300.0" x2="629.4" y2="1409.0" stroke="#2d3748" stroke-width="2" marker-start="url(#arrow-start)" marker-end="url(#arrow-end)" />
   </g>
-  <g class="edge" data-id="N &lt;--&gt; O">
+  <g class="edge" data-id="N &lt;--&gt; O |physical network|">
   <polyline points="629.4,1460.0 629.4,1539.0 629.4,1569.0" fill="none" stroke="#2d3748" stroke-width="2" marker-start="url(#arrow-start)" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="562.2" y="1525.0" width="134.4" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
     <text x="629.4" y="1539.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">physical network</text>
   </g>
   </g>
-  <g class="edge" data-id="C -.-&gt; P">
+  <g class="edge" data-id="C -.-&gt; P |creates / configures|">
   <polyline points="243.5,509.0 162.0,509.0 162.0,797.6 629.4,797.6 629.4,925.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" stroke-dasharray="8 6" />
   <g pointer-events="none">
     <rect x="80.0" y="783.6" width="164.0" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
     <text x="162.0" y="797.6" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">creates / configures</text>
   </g>
   </g>
-  <g class="edge" data-id="C -.-&gt; V">
+  <g class="edge" data-id="C -.-&gt; V |creates / configures|">
   <polyline points="429.3,509.0 510.8,509.0 510.8,902.9 629.4,902.9 480.9,902.9 480.9,1115.0 520.7,1115.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" stroke-dasharray="8 6" />
   <g pointer-events="none">
     <rect x="428.8" y="888.9" width="164.0" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
     <text x="510.8" y="902.9" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">creates / configures</text>
   </g>
   </g>
-  <g class="edge" data-id="A -.-&gt; L">
+  <g class="edge" data-id="A -.-&gt; L |maintain routes and enforce policy|">
   <polyline points="707.8,214.0 629.4,894.9 777.9,894.9 777.9,1275.0 775.1,1275.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" stroke-dasharray="8 6" />
   <g pointer-events="none">
     <rect x="644.1" y="880.9" width="267.6" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />

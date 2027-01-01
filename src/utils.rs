@@ -71,7 +71,7 @@ pub fn split_source_and_overrides(
         definition.push('\n');
     }
 
-    let overrides = if found_block {
+    let mut overrides: crate::LayoutOverrides = if found_block {
         let json = layout_lines.join("\n");
         if json.trim().is_empty() {
             crate::LayoutOverrides::default()
@@ -83,5 +83,32 @@ pub fn split_source_and_overrides(
         crate::LayoutOverrides::default()
     };
 
+    // Older files keyed every parallel route/style by connector alone.
+    // Carry that shared setting to each labeled edge unless already customized.
+    if (!overrides.edges.is_empty() || !overrides.edge_styles.is_empty())
+        && let Ok(diagram) = crate::Diagram::parse(&definition)
+    {
+        let mut legacy = std::collections::HashSet::new();
+        let mut live = std::collections::HashSet::new();
+        for edge in &diagram.edges {
+            let old = crate::diagram::legacy_edge_identifier(edge);
+            let id = crate::edge_identifier(edge);
+            live.insert(id.clone());
+            if old == id {
+                continue;
+            }
+            if let Some(points) = overrides.edges.get(&old).cloned() {
+                overrides.edges.entry(id.clone()).or_insert(points);
+            }
+            if let Some(style) = overrides.edge_styles.get(&old).cloned() {
+                overrides.edge_styles.entry(id).or_insert(style);
+            }
+            legacy.insert(old);
+        }
+        for key in legacy.difference(&live) {
+            overrides.edges.remove(key);
+            overrides.edge_styles.remove(key);
+        }
+    }
     Ok((definition, overrides))
 }

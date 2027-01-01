@@ -36,21 +36,21 @@
   <g class="edge" data-id="Normalizer --&gt; Router">
   <line x1="452.6" y1="534.0" x2="452.6" y2="761.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   </g>
-  <g class="edge" data-id="Router --&gt; Analytics">
+  <g class="edge" data-id="Router --&gt; Analytics |analytics|">
   <polyline points="407.1,830.8 239.4,922.3 239.4,959.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="198.1" y="908.3" width="82.6" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
     <text x="239.4" y="922.3" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">analytics</text>
   </g>
   </g>
-  <g class="edge" data-id="Router --&gt; Alerts">
+  <g class="edge" data-id="Router --&gt; Alerts |alerts|">
   <polyline points="452.6,850.0 452.6,922.3 452.6,959.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="422.4" y="908.3" width="60.4" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
     <text x="452.6" y="922.3" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">alerts</text>
   </g>
   </g>
-  <g class="edge" data-id="Router --&gt; Archive">
+  <g class="edge" data-id="Router --&gt; Archive |archive|">
   <polyline points="498.1,830.8 665.8,922.3 665.8,959.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="631.9" y="908.3" width="67.8" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />

@@ -13,21 +13,21 @@
     <rect x="80.0" y="80.0" width="396.0" height="540.0" rx="16" ry="16" fill="#edf2f7" fill-opacity="0.7" stroke="#a0aec0" stroke-width="1.5" />
     <text x="100.0" y="100.0" fill="#2d3748" font-size="14" font-weight="600" text-anchor="start" dominant-baseline="hanging">ClientFlow</text>
   </g>
-  <g class="edge" data-id="A --&gt; B">
+  <g class="edge" data-id="A --&gt; B |POST /diagram|">
   <polyline points="278.0,214.0 278.0,305.4 278.0,323.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="221.9" y="291.4" width="112.2" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
     <text x="278.0" y="305.4" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">POST /diagram</text>
   </g>
   </g>
-  <g class="edge" data-id="B --&gt; C">
+  <g class="edge" data-id="B --&gt; C |No|">
   <polyline points="254.2,402.6 198.0,484.4 198.0,521.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="180.0" y="470.4" width="36.0" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
     <text x="198.0" y="484.4" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">No</text>
   </g>
   </g>
-  <g class="edge" data-id="B --&gt; D">
+  <g class="edge" data-id="B --&gt; D |Yes|">
   <polyline points="301.8,402.6 358.0,484.4 358.0,521.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="338.9" y="470.4" width="38.2" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
@@ -40,14 +40,14 @@
   <g class="edge" data-id="E --&gt; F">
   <line x1="372.0" y1="694.0" x2="372.0" y2="784.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   </g>
-  <g class="edge" data-id="F --&gt; G">
+  <g class="edge" data-id="F --&gt; G |Yes|">
   <polyline points="324.3,855.4 184.0,933.0 184.0,963.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="164.9" y="919.0" width="38.2" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
     <text x="184.0" y="933.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">Yes</text>
   </g>
   </g>
-  <g class="edge" data-id="F --&gt; H">
+  <g class="edge" data-id="F --&gt; H |No|">
   <polyline points="373.8,872.3 376.4,933.0 376.4,963.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="358.4" y="919.0" width="36.0" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
