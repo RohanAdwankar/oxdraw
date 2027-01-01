@@ -1147,7 +1147,7 @@ fn rewrite_gantt_task_lines(
         let had_semicolon = trimmed.ends_with(';');
         let normalized = trimmed.trim_end_matches(';').trim();
         let Some((title_part, metadata_part)) = normalized.split_once(':') else {
-            continue;
+            bail!("invalid source line for task {task_id}");
         };
         let metadata_tokens: Vec<String> = metadata_part
             .split(',')

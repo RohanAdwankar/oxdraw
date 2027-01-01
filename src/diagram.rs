@@ -128,6 +128,7 @@ impl Diagram {
         let definition = &definition[mermaid_range(definition)];
         let mut image_comments: HashMap<String, NodeImage> = HashMap::new();
         let mut content_lines = Vec::new();
+        let mut line_numbers = Vec::new();
         let mut in_frontmatter = false;
         let mut seen_content = false;
 
@@ -153,13 +154,14 @@ impl Diagram {
                 continue;
             }
 
-            content_lines.push((line_number, trimmed.to_string()));
+            line_numbers.push(line_number);
+            content_lines.push(trimmed.to_string());
             seen_content = true;
         }
 
         let mut lines = content_lines.into_iter();
 
-        let (_, header) = lines.next().ok_or_else(|| {
+        let header = lines.next().ok_or_else(|| {
             anyhow!("diagram definition must start with a 'graph' or 'gantt' declaration")
         })?;
 
@@ -170,7 +172,10 @@ impl Diagram {
             .to_ascii_lowercase();
 
         if keyword == "gantt" {
-            return parse_gantt_diagram(lines.collect(), &definition);
+            return parse_gantt_diagram(
+                line_numbers.into_iter().skip(1).zip(lines).collect(),
+                &definition,
+            );
         }
 
         let direction = parse_graph_header(&header)?;
@@ -184,7 +189,7 @@ impl Diagram {
         let mut seen_subgraph_ids: HashSet<String> = HashSet::new();
         let mut subgraph_counter = 0_usize;
 
-        for raw_line in lines.flat_map(|(_, line)| split_statements(&line)) {
+        for raw_line in lines.flat_map(|line| split_statements(&line)) {
             let line = raw_line.trim();
             if line.is_empty() {
                 continue;
