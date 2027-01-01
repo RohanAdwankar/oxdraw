@@ -2898,9 +2898,15 @@ impl Diagram {
     }
 
     pub fn remove_edge_by_identifier(&mut self, edge_id: &str) -> bool {
-        let before = self.edges.len();
-        self.edges.retain(|edge| edge_identifier(edge) != edge_id);
-        before != self.edges.len()
+        let Some(index) = self
+            .edges
+            .iter()
+            .position(|edge| edge_identifier(edge) == edge_id)
+        else {
+            return false;
+        };
+        self.edges.remove(index);
+        true
     }
 
     pub fn to_definition(&self) -> String {
@@ -5044,6 +5050,14 @@ pub fn centroid(points: &[Point]) -> Point {
 }
 
 pub fn edge_identifier(edge: &Edge) -> String {
+    let base = legacy_edge_identifier(edge);
+    match &edge.label {
+        Some(label) => format!("{base} |{label}|"),
+        None => base,
+    }
+}
+
+pub(crate) fn legacy_edge_identifier(edge: &Edge) -> String {
     format!(
         "{} {} {}",
         edge.from,
