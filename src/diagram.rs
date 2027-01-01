@@ -178,7 +178,9 @@ impl Diagram {
             );
         }
 
-        let direction = parse_graph_header(&header)?;
+        let mut statements = split_statements(&header).into_iter();
+        let direction = parse_graph_header(&statements.next().unwrap())?;
+        let lines = statements.chain(lines);
 
         let mut nodes = HashMap::new();
         let mut order = Vec::new();
@@ -241,14 +243,15 @@ impl Diagram {
                 continue;
             }
 
-            if let Some(edge) = parse_edge_line(
+            let parsed = parse_edge_line(
                 line,
                 &mut nodes,
                 &mut order,
                 &mut node_membership,
                 &mut subgraph_stack,
-            )? {
-                edges.push(edge);
+            )?;
+            if !parsed.is_empty() {
+                edges.extend(parsed);
                 continue;
             }
 
@@ -687,37 +690,49 @@ impl Diagram {
                         }
                         svg.push_str("  </text>\n");
                     }
-                } else if lines.len() == 1 {
-                    write!(
-                        svg,
-                        "  <text x=\"{:.1}\" y=\"{:.1}\" fill=\"{}\" font-size=\"14\" text-anchor=\"middle\" dominant-baseline=\"middle\">{}</text>\n",
-                        position.x,
-                        position.y,
-                        text_color,
-                        escape_xml(&lines[0])
-                    )?;
                 } else {
-                    let start_y =
-                        position.y - NODE_TEXT_LINE_HEIGHT * (lines.len() as f32 - 1.0) / 2.0;
-                    write!(
-                        svg,
-                        "  <text x=\"{:.1}\" fill=\"{}\" font-size=\"14\" text-anchor=\"middle\">\n",
-                        position.x, text_color
-                    )?;
-                    for (idx, line_text) in lines.iter().enumerate() {
-                        let line_y = start_y + NODE_TEXT_LINE_HEIGHT * idx as f32;
+                    let mut text_x = position.x;
+                    if let Some(path) = icons::for_label(node.shape, &lines, node.width) {
+                        // Use existing padding to keep routes and saved positions fixed.
+                        let left = position.x - node.width / 2.0 + 12.0;
+                        let top = position.y - 9.0;
+                        writeln!(
+                            svg,
+                            r#"  <path class="node-icon" aria-hidden="true" transform="translate({left:.1} {top:.1}) scale(0.75)" d="{path}" fill="none" stroke="{stroke_color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />"#
+                        )?;
+                        text_x += 12.0;
+                    }
+                    if lines.len() == 1 {
                         write!(
                             svg,
-                            "    <tspan x=\"{:.1}\" y=\"{:.1}\" dominant-baseline=\"middle\">{}</tspan>\n",
-                            position.x,
-                            line_y,
-                            escape_xml(line_text)
+                            "  <text x=\"{:.1}\" y=\"{:.1}\" fill=\"{}\" font-size=\"14\" text-anchor=\"middle\" dominant-baseline=\"middle\">{}</text>\n",
+                            text_x,
+                            position.y,
+                            text_color,
+                            escape_xml(&lines[0])
                         )?;
+                    } else {
+                        let start_y =
+                            position.y - NODE_TEXT_LINE_HEIGHT * (lines.len() as f32 - 1.0) / 2.0;
+                        write!(
+                            svg,
+                            "  <text x=\"{:.1}\" fill=\"{}\" font-size=\"14\" text-anchor=\"middle\">\n",
+                            text_x, text_color
+                        )?;
+                        for (idx, line_text) in lines.iter().enumerate() {
+                            let line_y = start_y + NODE_TEXT_LINE_HEIGHT * idx as f32;
+                            write!(
+                                svg,
+                                "    <tspan x=\"{:.1}\" y=\"{:.1}\" dominant-baseline=\"middle\">{}</tspan>\n",
+                                text_x,
+                                line_y,
+                                escape_xml(line_text)
+                            )?;
+                        }
+                        svg.push_str("  </text>\n");
                     }
-                    svg.push_str("  </text>\n");
                 }
             }
-
             svg.push_str("  </g>\n");
         }
 
@@ -958,7 +973,7 @@ impl Diagram {
                 "  <text x=\"{:.1}\" y=\"{:.1}\" fill=\"#64748b\" font-size=\"16\" text-anchor=\"middle\">{}</text>\n",
                 x,
                 axis_bottom + 32.0,
-                escape_xml(&format_gantt_day(day, &gantt.date_format))
+                escape_xml(&format_gantt_tick(day, &gantt.date_format))
             )?;
         }
 
@@ -3087,7 +3102,11 @@ impl Diagram {
                 "{} {}|{}| {}",
                 edge.from,
                 edge.kind.connector(edge.arrow),
-                label,
+                if label.contains(['|', ';']) {
+                    format!("\"{label}\"")
+                } else {
+                    label.clone()
+                },
                 edge.to
             )
         } else {
@@ -4052,6 +4071,25 @@ fn raw_node_text_height(lines: &[String]) -> f32 {
 fn compute_node_dimensions_from_lines(shape: NodeShape, lines: &[String]) -> (f32, f32) {
     let mut width = raw_node_text_width(lines).max(NODE_WIDTH);
     let mut height = raw_node_text_height(lines).max(NODE_HEIGHT);
+
+    // Halfway to either tip a diamond only has half its width available.
+    // Keep the padded label inside that central rectangle.
+    if matches!(shape, NodeShape::Diamond) {
+        let text_width = lines
+            .iter()
+            .map(|line| {
+                line.chars()
+                    .map(|ch| match ch {
+                        'W' | 'M' | '@' => 14.0,
+                        c if c.is_ascii() => NODE_TEXT_CHAR_WIDTH,
+                        _ => 14.0,
+                    })
+                    .sum::<f32>()
+            })
+            .fold(0.0, f32::max);
+        width = width.max(2.0 * text_width + 16.0);
+        height = (2.0 * raw_node_text_height(lines)).max(88.0);
+    }
 
     if matches!(shape, NodeShape::Circle | NodeShape::DoubleCircle) {
         let size = width.max(height);
@@ -5189,8 +5227,7 @@ fn parse_gantt_diagram(lines: Vec<(usize, String)>, original_source: &str) -> Re
     let mut pending_after: Vec<(String, String)> = Vec::new();
     let mut pending_until: Vec<(String, String)> = Vec::new();
     let mut previous_task_id: Option<String> = None;
-    let mut previous_task_end: f64 = 0.0;
-    let mut first_task = true;
+    let mut timings = Vec::new();
     let mut generated_task_counter = 0_usize;
     let mut in_frontmatter = false;
     let mut title: Option<String> = None;
@@ -5219,7 +5256,10 @@ fn parse_gantt_diagram(lines: Vec<(usize, String)>, original_source: &str) -> Re
             continue;
         }
 
-        if let Some(section_label) = line.strip_prefix("section") {
+        if let Some(section_label) = line
+            .strip_prefix("section")
+            .filter(|s| s.starts_with(char::is_whitespace))
+        {
             let label = section_label.trim();
             if !label.is_empty() {
                 let base_id = normalize_subgraph_id(label);
@@ -5354,57 +5394,18 @@ fn parse_gantt_diagram(lines: Vec<(usize, String)>, original_source: &str) -> Re
         }
         logical_id_to_node.insert(node_id.clone(), node_id.clone());
 
-        let mut start_day = if first_task { 0.0 } else { previous_task_end };
-        let mut end_day = start_day + 1.0;
-
-        if !metadata_tokens.is_empty() {
-            let descriptors = &metadata_tokens[idx..];
-            let (task_logical_id, start_expr, end_expr) =
-                parse_gantt_timing_descriptors(descriptors);
-
-            if let Some(task_id) = task_logical_id {
-                logical_id_to_node.insert(task_id, node_id.clone());
-            }
-
-            if let Some(expr) = start_expr {
-                if let Some(day) = resolve_gantt_start_expr(
-                    &expr,
-                    &date_format,
-                    previous_task_end,
-                    &gantt_end_by_id,
-                ) {
-                    start_day = day;
-                }
-            }
-
-            if let Some(expr) = end_expr {
-                if let Some(day) =
-                    resolve_gantt_end_expr(&expr, &date_format, start_day, &gantt_start_by_id)
-                {
-                    end_day = day;
-                }
-            } else {
-                end_day = start_day + 1.0;
-            }
-        }
-
-        if end_day <= start_day {
-            end_day = start_day + 0.2;
-        }
-
+        let (_, start, end) = parse_gantt_timing_descriptors(descriptors);
+        timings.push((start, end));
         gantt_tasks.push(GanttTask {
             source_line,
             explicit_id,
             id: node_id.clone(),
             label: task_title.to_string(),
             section_index: current_section.unwrap_or(0),
-            start_day,
-            end_day,
+            start_day: 0.,
+            end_day: 0.,
             milestone: saw_milestone,
         });
-
-        gantt_start_by_id.insert(node_id.clone(), start_day);
-        gantt_end_by_id.insert(node_id.clone(), end_day);
 
         if !after_refs.is_empty() {
             for dep in after_refs {
@@ -5428,9 +5429,52 @@ fn parse_gantt_diagram(lines: Vec<(usize, String)>, original_source: &str) -> Re
             }
         }
 
-        previous_task_end = end_day;
         previous_task_id = Some(node_id);
-        first_task = false;
+    }
+
+    // Resolve starts independently: "until" needs the target's start even if
+    // its finish is still pending. Each pass must resolve at least one endpoint.
+    while gantt_end_by_id.len() < gantt_tasks.len() {
+        let before = gantt_start_by_id.len() + gantt_end_by_id.len();
+        for (i, task) in gantt_tasks.iter_mut().enumerate() {
+            if gantt_end_by_id.contains_key(&task.id) {
+                continue;
+            }
+            let (start, end) = &timings[i];
+            let start_day = match start {
+                Some(expr) => resolve_gantt_start_expr(expr, &date_format, &gantt_end_by_id),
+                None if i == 0 => Some(0.),
+                None => gantt_end_by_id.get(&order[i - 1]).copied(),
+            };
+            let Some(start_day) = start_day else { continue };
+            task.start_day = start_day;
+            gantt_start_by_id.insert(task.id.clone(), start_day);
+            let end_day = match end.as_deref() {
+                None => Some(start_day + 1.),
+                Some("0") if task.milestone => Some(start_day),
+                Some(expr) => {
+                    resolve_gantt_end_expr(expr, &date_format, start_day, &gantt_start_by_id)
+                }
+            };
+            if let Some(day) = end_day {
+                task.end_day = if day <= start_day {
+                    start_day + 0.2
+                } else {
+                    day
+                };
+                gantt_end_by_id.insert(task.id.clone(), task.end_day);
+            }
+        }
+        if before == gantt_start_by_id.len() + gantt_end_by_id.len() {
+            let task = gantt_tasks
+                .iter()
+                .find(|t| !gantt_end_by_id.contains_key(&t.id))
+                .unwrap();
+            bail!(
+                "invalid date, missing reference or cyclic dependency for task '{}'",
+                task.id
+            );
+        }
     }
 
     for (dependency_id, target_node_id) in pending_after {
@@ -5500,20 +5544,18 @@ fn parse_gantt_timing_descriptors(
 fn resolve_gantt_start_expr(
     expr: &str,
     date_format: &str,
-    fallback: f64,
     known_ends: &HashMap<String, f64>,
 ) -> Option<f64> {
     if let Some(rest) = strip_prefix_case_insensitive(expr.trim(), "after") {
         let mut latest: Option<f64> = None;
         for dep in rest.split_whitespace() {
-            if let Some(end) = known_ends.get(dep) {
-                latest = Some(match latest {
-                    Some(current) => current.max(*end),
-                    None => *end,
-                });
-            }
+            let end = known_ends.get(dep)?;
+            latest = Some(match latest {
+                Some(current) => current.max(*end),
+                None => *end,
+            });
         }
-        return latest.or(Some(fallback));
+        return latest;
     }
 
     parse_gantt_datetime(expr, date_format)
@@ -5530,12 +5572,11 @@ fn resolve_gantt_end_expr(
     if let Some(rest) = strip_prefix_case_insensitive(trimmed, "until") {
         let mut earliest: Option<f64> = None;
         for dep in rest.split_whitespace() {
-            if let Some(start) = known_starts.get(dep) {
-                earliest = Some(match earliest {
-                    Some(current) => current.min(*start),
-                    None => *start,
-                });
-            }
+            let start = known_starts.get(dep)?;
+            earliest = Some(match earliest {
+                Some(current) => current.min(*start),
+                None => *start,
+            });
         }
         return earliest;
     }
@@ -5561,11 +5602,11 @@ fn parse_gantt_datetime(value: &str, date_format: &str) -> Option<f64> {
         return parse_hh_mm_ss(trimmed);
     }
 
-    if date_format.eq_ignore_ascii_case("x") {
+    if date_format == "x" {
         return trimmed.parse::<f64>().ok().map(|ms| ms / 86_400_000.0);
     }
 
-    if date_format.eq_ignore_ascii_case("X") {
+    if date_format == "X" {
         return trimmed.parse::<f64>().ok().map(|s| s / 86_400.0);
     }
 
@@ -5585,7 +5626,11 @@ fn parse_yyyy_mm_dd(value: &str) -> Option<f64> {
     let year = parts.next()?.parse::<i32>().ok()?;
     let month = parts.next()?.parse::<u32>().ok()?;
     let day = parts.next()?.parse::<u32>().ok()?;
-    Some(days_from_civil(year, month, day) as f64)
+    if parts.next().is_some() || !(1..=12).contains(&month) || !(1..=31).contains(&day) {
+        return None;
+    }
+    let days = days_from_civil(year, month, day);
+    (civil_from_days(days) == (year, month, day)).then_some(days as f64)
 }
 
 fn parse_hh_mm_ss(value: &str) -> Option<f64> {
@@ -5625,6 +5670,15 @@ fn parse_gantt_duration_days(value: &str) -> Option<f64> {
     None
 }
 
+// Keep axis labels compact without discarding seconds from saved tasks.
+fn format_gantt_tick(day: f64, date_format: &str) -> String {
+    let mut label = format_gantt_day(day, date_format);
+    if date_format.eq_ignore_ascii_case("HH:mm:ss") {
+        label.truncate(5);
+    }
+    label
+}
+
 pub(crate) fn format_gantt_day(day: f64, date_format: &str) -> String {
     if date_format.eq_ignore_ascii_case("YYYY-MM-DD") {
         let rounded = day.round() as i64;
@@ -5636,9 +5690,18 @@ pub(crate) fn format_gantt_day(day: f64, date_format: &str) -> String {
         let seconds = (day.fract() * 86_400.0).round().max(0.0) as i64;
         let h = (seconds / 3600) % 24;
         let m = (seconds / 60) % 60;
-        return format!("{h:02}:{m:02}");
+        return format!("{h:02}:{m:02}:{:02}", seconds % 60);
     }
 
+    if date_format == "x" {
+        return (day * 86_400_000.).round().to_string();
+    }
+    if date_format == "X" || date_format.eq_ignore_ascii_case("ss") {
+        return format!("{:.6}", day * 86400.)
+            .trim_end_matches('0')
+            .trim_end_matches('.')
+            .to_string();
+    }
     format!("{day:.2}")
 }
 
@@ -6044,10 +6107,6 @@ fn parse_node_line(
     node_membership: &mut HashMap<String, Vec<String>>,
     subgraph_stack: &mut Vec<SubgraphBuilder>,
 ) -> Result<bool> {
-    if line.contains("-->") || line.contains("-.->") {
-        return Ok(false);
-    }
-
     let spec = match NodeSpec::parse(line) {
         Ok(spec) => spec,
         Err(_) => return Ok(false),
@@ -6059,83 +6118,167 @@ fn parse_node_line(
     Ok(true)
 }
 
+// Byte offsets of syntax outside quoted text, node shapes and edge labels.
+fn syntax_offsets(line: &str) -> impl Iterator<Item = usize> + '_ {
+    let mut quoted = false;
+    let mut escaped = false;
+    let mut pipe = false;
+    let mut depth = 0usize;
+    line.char_indices().filter_map(move |(i, ch)| {
+        if escaped {
+            escaped = false;
+            return None;
+        }
+        match ch {
+            '\\' if quoted => escaped = true,
+            '"' => quoted = !quoted,
+            _ if quoted => (),
+            '|' if depth == 0 => pipe = !pipe,
+            _ if pipe => (),
+            '[' | '(' | '{' => depth += 1,
+            ']' | ')' | '}' => depth = depth.saturating_sub(1),
+            _ if depth == 0 => return Some(i),
+            _ => (),
+        }
+        None
+    })
+}
+
+#[test]
+fn grouped_chains_respect_quoted_delimiters() {
+    let d = Diagram::parse(
+        r#"graph TD; A -->|"x|y"| B --> C & D["a & b"]
+ E["x --> y"]"#,
+    )
+    .unwrap();
+    assert_eq!(d.nodes.len(), 5);
+    assert_eq!(d.edges.len(), 3);
+    assert_eq!(d.edges[0].label.as_deref(), Some("x|y"));
+    assert_eq!(d.edges[1].from, "B");
+    assert_eq!(d.edges[2].to, "D");
+    assert_eq!(Diagram::parse(&d.to_definition()).unwrap().edges.len(), 3);
+}
+
+fn node_group(text: &str) -> Vec<&str> {
+    let mut start = 0;
+    let mut group = Vec::new();
+    for offset in syntax_offsets(text).filter(|&i| text[i..].starts_with('&')) {
+        group.push(text[start..offset].trim());
+        start = offset + 1;
+    }
+    group.push(text[start..].trim());
+    group
+}
+
 fn parse_edge_line(
     line: &str,
     nodes: &mut HashMap<String, Node>,
     order: &mut Vec<String>,
     node_membership: &mut HashMap<String, Vec<String>>,
     subgraph_stack: &mut Vec<SubgraphBuilder>,
-) -> Result<Option<Edge>> {
-    const EDGE_PATTERNS: [(&str, EdgeKind, EdgeArrowDirection, Option<&str>); 3] = [
-        ("-.->", EdgeKind::Dashed, EdgeArrowDirection::Forward, None),
-        (
-            "-->",
-            EdgeKind::Solid,
-            EdgeArrowDirection::Forward,
-            Some("--"),
-        ),
-        ("---", EdgeKind::Solid, EdgeArrowDirection::None, Some("--")),
-    ];
-
-    let mut parts = None;
-    for (pattern, kind, arrow, inline_prefix) in EDGE_PATTERNS {
-        if let Some((lhs, rhs)) = line.split_once(pattern) {
-            parts = Some((lhs.trim(), rhs.trim(), kind, arrow, inline_prefix));
-            break;
+) -> Result<Vec<Edge>> {
+    let mut consumed = 0;
+    let mut connectors = syntax_offsets(line)
+        .filter_map(|i| {
+            if i < consumed {
+                return None;
+            }
+            let tail = &line[i..];
+            let pattern = ["-.->", "-->", "---"]
+                .into_iter()
+                .find(|p| tail.starts_with(p))?;
+            consumed = i + pattern.len();
+            Some((i, pattern))
+        })
+        .peekable();
+    let mut result = Vec::new();
+    let mut start = 0;
+    while let Some((i, pattern)) = connectors.next() {
+        let end = connectors.peek().map_or(line.len(), |&(j, _)| j);
+        let mut left = line[start..i].trim();
+        let mut right = line[i + pattern.len()..end].trim();
+        let mut label = None;
+        if let Some(rest) = right.strip_prefix('|') {
+            let mut quoted = false;
+            let mut escaped = false;
+            let close = rest
+                .find(|ch| {
+                    if escaped {
+                        escaped = false;
+                        return false;
+                    }
+                    match ch {
+                        '\\' if quoted => escaped = true,
+                        '"' => quoted = !quoted,
+                        '|' if !quoted => return true,
+                        _ => (),
+                    }
+                    false
+                })
+                .ok_or_else(|| anyhow!("edge label missing closing '|' in line: '{line}'"))?;
+            label = Some(rest[..close].trim().trim_matches('"').to_string());
+            right = rest[close + 1..].trim();
         }
-    }
-
-    let Some((lhs, rhs, kind, mut arrow, inline_prefix)) = parts else {
-        return Ok(None);
-    };
-
-    let mut label: Option<String> = None;
-    let mut from_buffer: Option<String> = None;
-    let mut from_segment = lhs;
-    let rhs_clean = if let Some(rest) = rhs.strip_prefix('|') {
-        let Some(end_idx) = rest.find('|') else {
-            bail!("edge label missing closing '|' in line: '{line}'");
-        };
-        let label_text = rest[..end_idx].trim();
-        let target = rest[end_idx + 1..].trim();
-        label = Some(label_text.trim_matches('"').to_string());
-        target
-    } else {
-        if let Some(prefix) = inline_prefix {
-            if let Some((maybe_from, inline_label)) = extract_inline_label(from_segment, prefix) {
-                label = Some(inline_label);
-                from_buffer = Some(maybe_from);
+        if left.is_empty() || right.is_empty() {
+            bail!("missing endpoint in {line}");
+        }
+        start = line[..end].trim_end().len() - right.len();
+        // The middle node may also introduce the next inline edge label.
+        if connectors.peek().is_some() {
+            if let Some((from, _)) = extract_inline_label(right, "--") {
+                right = &right[..from.len()];
+            }
+            right = right.trim_end_matches('<').trim_end();
+        }
+        if label.is_none() && pattern != "-.->" {
+            if let Some((from, text)) = extract_inline_label(left, "--") {
+                left = &left[..from.len()];
+                label = Some(text);
             }
         }
-        if let Some(buffer) = &from_buffer {
-            from_segment = buffer.as_str();
+        let arrow = if pattern == "---" {
+            EdgeArrowDirection::None
+        } else if let Some(rest) = left.strip_suffix('<') {
+            left = rest.trim_end();
+            EdgeArrowDirection::Both
+        } else {
+            EdgeArrowDirection::Forward
+        };
+        let kind = if pattern == "-.->" {
+            EdgeKind::Dashed
+        } else {
+            EdgeKind::Solid
+        };
+        let mut intern = |raw: &str| -> Result<String> {
+            let (id, _) = intern_node(raw, nodes, order)?;
+            record_node_membership(&id, subgraph_stack, node_membership);
+            Ok(id)
+        };
+        let sources = node_group(left)
+            .into_iter()
+            .map(&mut intern)
+            .collect::<Result<Vec<_>>>()?;
+        for target in node_group(right) {
+            let to = intern(target)?;
+            for from in &sources {
+                result.push(Edge {
+                    from: from.clone(),
+                    to: to.clone(),
+                    label: label.clone(),
+                    kind,
+                    arrow,
+                });
+            }
         }
-        rhs
-    };
-
-    if let (EdgeArrowDirection::Forward, Some(rest)) = (arrow, from_segment.strip_suffix('<')) {
-        arrow = EdgeArrowDirection::Both;
-        from_segment = rest.trim_end();
     }
-
-    let (from_id, _) = intern_node(from_segment, nodes, order)?;
-    record_node_membership(&from_id, subgraph_stack, node_membership);
-
-    let (to_id, _) = intern_node(rhs_clean, nodes, order)?;
-    record_node_membership(&to_id, subgraph_stack, node_membership);
-
-    Ok(Some(Edge {
-        from: from_id,
-        to: to_id,
-        label,
-        kind,
-        arrow,
-    }))
+    Ok(result)
 }
-
 fn extract_inline_label(segment: &str, prefix: &str) -> Option<(String, String)> {
     let trimmed = segment.trim_end();
-    let Some(prefix_pos) = trimmed.rfind(prefix) else {
+    let Some(prefix_pos) = syntax_offsets(trimmed)
+        .filter(|&i| trimmed[i..].starts_with(prefix))
+        .last()
+    else {
         return None;
     };
 
@@ -6756,4 +6899,41 @@ graph TD
         );
         assert_eq!(diagram.nodes["B"].label, "Validate");
     }
+}
+
+#[test]
+fn gantt_forward_references_and_directive_boundaries() {
+    let d=Diagram::parse("gantt\nsectional review :r, after build, until ship\nBuild :build, 2026-01-01, 1d\nShip :ship, 2026-01-09, 1d").unwrap();
+    let DiagramKind::Gantt(g) = d.kind else {
+        panic!()
+    };
+    assert_eq!(g.tasks[0].start_day, g.tasks[1].end_day);
+    assert_eq!(g.tasks[0].end_day - g.tasks[0].start_day, 7.);
+    for bad in [
+        "A :2026-02-30, 1d",
+        "A :after missing, 1d",
+        "A :a, after b, 1d\nB :b, after a, 1d",
+    ] {
+        assert!(Diagram::parse(&format!("gantt\n{bad}")).is_err());
+    }
+}
+
+#[test]
+fn gantt_dates_round_trip() {
+    for (fmt, text) in [
+        ("HH:mm:ss", "09:15:42"),
+        ("ss", "30"),
+        ("X", "1704067200"),
+        ("x", "1704067200000"),
+        ("YYYY-MM-DD", "2024-02-29"),
+    ] {
+        assert_eq!(
+            format_gantt_day(parse_gantt_datetime(text, fmt).unwrap(), fmt),
+            text
+        );
+    }
+    assert_eq!(
+        parse_gantt_datetime("1704067200", "X"),
+        parse_yyyy_mm_dd("2024-01-01")
+    );
 }

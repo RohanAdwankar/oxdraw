@@ -1,8 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import type { WheelEvent as ReactWheelEvent } from "react";
+import Icon from "./Icon";
+import { paintNodes } from "../lib/nodePalette";
 import type { DiagramCanvasProps } from "./diagramCanvasTypes";
 import { createWasmEditor, type WasmEditorCore } from "../lib/wasmEditor";
 import type { LayoutUpdate, Point } from "../lib/types";
@@ -138,23 +140,30 @@ function pickEdgeHandleIndex(core: WasmEditorCore, edgeId: string, point: Point)
 }
 
 const NUDGE_PIXELS = 10;
-const ZOOM_MIN = 0.25;
+const ZOOM_MIN = 0.01;
 const ZOOM_MAX = 3;
 const ZOOM_STEP = 1.15;
 
 export default function WasmDiagramCanvas({
   diagram,
+  onAddNode,
+  addDisabled,
   onNodeMove,
   onEdgeMove,
   onLayoutUpdate,
-  onSvgMarkupChange,
+  palette, onSvgMarkupChange,
   selectedNodeId,
   onSelectNode,
   onSelectEdge,
   onDragStateChange,
 }: DiagramCanvasProps) {
+  const [pan, setPan] = useState(false);
+  const origin = useRef<Point | null>(null);
+  const autoFit = useRef(true);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
-  const [svgMarkup, setSvgMarkup] = useState("");
+  const [rawSvg, setSvgMarkup] = useState("");
+  const svgMarkup = useMemo(() => paintNodes(rawSvg, diagram.nodes, palette), [rawSvg, diagram.nodes, palette]);
+  useEffect(() => { onSvgMarkupChange?.(svgMarkup); }, [onSvgMarkupChange, svgMarkup]);
   const [error, setError] = useState<string | null>(null);
   const [transform, setTransform] = useState({ x: 0, y: 0, scale: 1 });
   const coreRef = useRef<WasmEditorCore | null>(null);
@@ -166,18 +175,39 @@ export default function WasmDiagramCanvas({
     }
     const nextMarkup = coreRef.current.renderSvg();
     setSvgMarkup(nextMarkup);
-    onSvgMarkupChange?.(nextMarkup);
-  }, [onSvgMarkupChange]);
+  }, []);
+
+  const fit = useCallback(() => {
+    const box = wrapperRef.current;
+    const svg = box?.querySelector(".drawing > svg");
+    if (!box || !svg) return;
+    autoFit.current = true;
+    const scale = Math.min(1.4, (box.clientWidth - 24) / svg.clientWidth, (box.clientHeight - 70) / svg.clientHeight);
+    setTransform({ x: 0, y: 0, scale: Math.max(0.01, scale) });
+  }, []);
+
+  useEffect(() => {
+    const box = wrapperRef.current;
+    if (!box || !svgMarkup) return;
+    const observer = new ResizeObserver(() => {
+      if (autoFit.current) fit();
+    });
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [fit, svgMarkup]);
 
   const zoomIn = useCallback(() => {
+    autoFit.current = false;
     setTransform((prev) => ({ ...prev, scale: Math.min(ZOOM_MAX, prev.scale * ZOOM_STEP) }));
   }, []);
 
   const zoomOut = useCallback(() => {
+    autoFit.current = false;
     setTransform((prev) => ({ ...prev, scale: Math.max(ZOOM_MIN, prev.scale / ZOOM_STEP) }));
   }, []);
 
   const resetZoom = useCallback(() => {
+    autoFit.current = false;
     setTransform({ x: 0, y: 0, scale: 1 });
   }, []);
 
@@ -194,7 +224,6 @@ export default function WasmDiagramCanvas({
         setError(null);
         const nextMarkup = core.renderSvg();
         setSvgMarkup(nextMarkup);
-        onSvgMarkupChange?.(nextMarkup);
       } catch (err) {
         if (cancelled) {
           return;
@@ -207,7 +236,7 @@ export default function WasmDiagramCanvas({
     return () => {
       cancelled = true;
     };
-  }, [diagram.background, diagram.source, onSvgMarkupChange]);
+  }, [diagram.background, diagram.source]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -247,12 +276,18 @@ export default function WasmDiagramCanvas({
   }, [onEdgeMove, onLayoutUpdate, onNodeMove, renderFromCore, selectedNodeId]);
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (pan) {
+      autoFit.current = false;
+      origin.current = { x: event.clientX - transform.x, y: event.clientY - transform.y };
+      event.currentTarget.setPointerCapture(event.pointerId);
+      return;
+    }
     const core = coreRef.current;
     if (!core) {
       return;
     }
 
-    const svg = wrapperRef.current?.querySelector("svg");
+    const svg = wrapperRef.current?.querySelector<SVGSVGElement>(".drawing > svg");
     if (!svg) {
       return;
     }
@@ -358,13 +393,19 @@ export default function WasmDiagramCanvas({
   };
 
   const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (origin.current) {
+      const x = event.clientX - origin.current.x;
+      const y = event.clientY - origin.current.y;
+      setTransform(prev => ({...prev, x, y}));
+      return;
+    }
     const core = coreRef.current;
     const active = dragRef.current;
     if (!core || !active || active.pointerId !== event.pointerId) {
       return;
     }
 
-    const svg = wrapperRef.current?.querySelector("svg");
+    const svg = wrapperRef.current?.querySelector<SVGSVGElement>(".drawing > svg");
     if (!svg) {
       return;
     }
@@ -423,6 +464,7 @@ export default function WasmDiagramCanvas({
   };
 
   const handlePointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+    origin.current = null;
     finishDrag(event.pointerId);
     if ((event.currentTarget as HTMLDivElement).hasPointerCapture(event.pointerId)) {
       (event.currentTarget as HTMLDivElement).releasePointerCapture(event.pointerId);
@@ -430,6 +472,7 @@ export default function WasmDiagramCanvas({
   };
 
   const handlePointerCancel = (event: ReactPointerEvent<HTMLDivElement>) => {
+    origin.current = null;
     const core = coreRef.current;
     if (core) {
       core.cancelDrag();
@@ -443,10 +486,11 @@ export default function WasmDiagramCanvas({
   };
 
   const handleWheel = (event: ReactWheelEvent<HTMLDivElement>) => {
-    const svg = wrapperRef.current?.querySelector("svg");
+    const svg = wrapperRef.current?.querySelector<SVGSVGElement>(".drawing > svg");
     if (!svg) {
       return;
     }
+    autoFit.current = false;
     if (event.ctrlKey || event.metaKey) {
       const factor = event.deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP;
       setTransform((prev) => ({
@@ -482,21 +526,32 @@ export default function WasmDiagramCanvas({
       onPointerCancel={handlePointerCancel}
       onWheel={handleWheel}
     >
-      <div
+      <div className="drawing" data-pan={pan}
         style={{
           transform: `translate(${transform.x}px, ${transform.y}px) scale(${transform.scale})`,
-          transformOrigin: "0 0",
+          transformOrigin: "center",
           width: "fit-content",
           height: "fit-content",
         }}
         dangerouslySetInnerHTML={{ __html: svgMarkup }}
       />
-      <div className="zoom-controls">
-        <button type="button" onClick={zoomOut} title="Zoom out">-</button>
+      <div className="tool-controls" onPointerDown={e => e.stopPropagation()}>
+        <button title="Select a node or connector" aria-pressed={!pan} onClick={() => setPan(false)}><Icon name="pointer" /></button>
+        <button title="Pan from anywhere, including nodes" aria-pressed={pan} onClick={() => setPan(true)}><Icon name="hand" /></button>
+        {onAddNode && <button className="add-node" title="Add node" aria-label="Add node"
+          disabled={addDisabled} onClick={() => {
+            setPan(false);
+            autoFit.current = true;
+            onAddNode();
+          }}><Icon name="plus" />Node</button>}
+      </div>
+      <div className="zoom-controls" onPointerDown={e => e.stopPropagation()}>
+        <button type="button" onClick={zoomOut} title="Zoom out"><Icon name="minus" /></button>
         <button type="button" className="zoom-display" onClick={resetZoom} title="Reset zoom">
           {Math.round(transform.scale * 100)}%
         </button>
-        <button type="button" onClick={zoomIn} title="Zoom in">+</button>
+        <button type="button" onClick={zoomIn} title="Zoom in"><Icon name="plus" /></button>
+        <button title="Fit diagram" onClick={fit}><Icon name="fit" /></button>
       </div>
     </div>
   );
