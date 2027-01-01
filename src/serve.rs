@@ -372,7 +372,8 @@ impl ServeState {
             return Ok(());
         };
 
-        let rewritten = rewrite_gantt_task_lines(&definition, gantt, gantt_tasks);
+        let rewritten = rewrite_gantt_task_lines(&definition, gantt, gantt_tasks)?;
+        Diagram::parse(&rewritten)?;
 
         let snapshot = {
             let mut overrides = self.overrides.write().await;
@@ -481,7 +482,7 @@ impl ServeState {
         self.rewrite_file_with_overrides(&snapshot).await
     }
 
-    async fn prune_overrides_for(&self, diagram: &Diagram) -> Result<()> {
+    async fn save_deletion(&self, diagram: &Diagram, source: &str) -> Result<()> {
         let node_ids: HashSet<String> = diagram.nodes.keys().cloned().collect();
         let edge_ids: HashSet<String> = diagram
             .edges
@@ -495,9 +496,10 @@ impl ServeState {
             overrides.clone()
         };
 
-        let definition = diagram.to_definition();
-        self.write_definition_with_overrides(&definition, &snapshot)
-            .await
+        let definition = diagram.to_definition_in(source);
+        let merged = merge_source_and_overrides(&definition, &snapshot)?;
+        tokio::fs::write(&self.source_path, merged).await?;
+        Ok(())
     }
 
     async fn replace_source(&self, contents: &str) -> Result<()> {
@@ -554,47 +556,36 @@ impl ServeState {
     }
 
     async fn remove_node(&self, node_id: &str) -> Result<bool> {
-        let diagram = {
-            let _guard = self.source_lock.lock().await;
-            let source = tokio::fs::read_to_string(&self.source_path)
-                .await
-                .with_context(|| format!("failed to read '{}'", self.source_path.display()))?;
-            let mut diagram = Diagram::parse(&source)?;
-            if diagram.nodes.len() == 1 && diagram.nodes.contains_key(node_id) {
-                bail!("diagram must contain at least one node");
-            }
-            if !diagram.remove_node(node_id) {
-                return Ok(false);
-            }
-            let rewritten = diagram.to_definition();
-            tokio::fs::write(&self.source_path, rewritten.as_bytes())
-                .await
-                .with_context(|| format!("failed to write '{}'", self.source_path.display()))?;
-            diagram
-        };
-
-        self.prune_overrides_for(&diagram).await?;
+        let _guard = self.source_lock.lock().await;
+        let source = tokio::fs::read_to_string(&self.source_path)
+            .await
+            .with_context(|| format!("failed to read '{}'", self.source_path.display()))?;
+        let (source, _) = split_source_and_overrides(&source)?;
+        let mut diagram = Diagram::parse(&source)?;
+        if matches!(diagram.kind, DiagramKind::Gantt(_))
+            && diagram.nodes.len() == 1
+            && diagram.nodes.contains_key(node_id)
+        {
+            bail!("diagram must contain at least one node");
+        }
+        if !diagram.remove_node(node_id) {
+            return Ok(false);
+        }
+        self.save_deletion(&diagram, &source).await?;
         Ok(true)
     }
 
     async fn remove_edge(&self, edge_id: &str) -> Result<bool> {
-        let diagram = {
-            let _guard = self.source_lock.lock().await;
-            let source = tokio::fs::read_to_string(&self.source_path)
-                .await
-                .with_context(|| format!("failed to read '{}'", self.source_path.display()))?;
-            let mut diagram = Diagram::parse(&source)?;
-            if !diagram.remove_edge_by_identifier(edge_id) {
-                return Ok(false);
-            }
-            let rewritten = diagram.to_definition();
-            tokio::fs::write(&self.source_path, rewritten.as_bytes())
-                .await
-                .with_context(|| format!("failed to write '{}'", self.source_path.display()))?;
-            diagram
-        };
-
-        self.prune_overrides_for(&diagram).await?;
+        let _guard = self.source_lock.lock().await;
+        let source = tokio::fs::read_to_string(&self.source_path)
+            .await
+            .with_context(|| format!("failed to read '{}'", self.source_path.display()))?;
+        let (source, _) = split_source_and_overrides(&source)?;
+        let mut diagram = Diagram::parse(&source)?;
+        if !diagram.remove_edge_by_identifier(edge_id) {
+            return Ok(false);
+        }
+        self.save_deletion(&diagram, &source).await?;
         Ok(true)
     }
 
@@ -610,7 +601,7 @@ impl ServeState {
             bail!("node '{node_id}' not found");
         };
         node.image = image;
-        let rewritten = diagram.to_definition();
+        let rewritten = diagram.to_definition_in(&definition);
         let merged = merge_source_and_overrides(&rewritten, &overrides_snapshot)?;
         tokio::fs::write(&self.source_path, merged.as_bytes())
             .await
@@ -633,7 +624,7 @@ impl ServeState {
             bail!("node '{node_id}' does not have an image to update");
         };
         image.padding = padding;
-        let rewritten = diagram.to_definition();
+        let rewritten = diagram.to_definition_in(&definition);
         let merged = merge_source_and_overrides(&rewritten, &overrides_snapshot)?;
         tokio::fs::write(&self.source_path, merged.as_bytes())
             .await
@@ -1119,45 +1110,21 @@ fn rewrite_gantt_task_lines(
     definition: &str,
     gantt: &GanttData,
     gantt_tasks: &HashMap<String, Option<GanttTaskLayoutUpdate>>,
-) -> String {
-    if gantt_tasks.is_empty() {
-        return definition.to_string();
-    }
-
-    let mut lines: Vec<String> = definition.lines().map(ToString::to_string).collect();
-    let mut task_by_id: HashMap<&str, &GanttTask> = HashMap::new();
-    let mut task_index_by_id: HashMap<&str, usize> = HashMap::new();
-    for task in &gantt.tasks {
-        task_by_id.insert(task.id.as_str(), task);
-    }
-    for (idx, task) in gantt.tasks.iter().enumerate() {
-        task_index_by_id.insert(task.id.as_str(), idx);
-    }
-
-    let task_line_indices: Vec<usize> = lines
-        .iter()
-        .enumerate()
-        .filter_map(|(idx, line)| {
-            let trimmed = line.trim();
-            if trimmed.is_empty() || trimmed.starts_with("%%") || trimmed.starts_with("section ") {
-                return None;
-            }
-            if trimmed.trim_end_matches(';').contains(':') {
-                Some(idx)
-            } else {
-                None
-            }
-        })
+) -> Result<String> {
+    let range = mermaid_range(definition);
+    let mut lines: Vec<_> = definition[range.clone()]
+        .split_inclusive('\n')
+        .map(String::from)
         .collect();
-
-    for (task_id, patch_opt) in gantt_tasks {
-        let Some(patch) = patch_opt else {
+    for (task_id, patch) in gantt_tasks {
+        let Some(patch) = patch else {
             continue;
         };
-        let Some(task) = task_by_id.get(task_id.as_str()) else {
-            continue;
-        };
-
+        let task = gantt
+            .tasks
+            .iter()
+            .find(|t| t.id == *task_id)
+            .ok_or_else(|| anyhow!("unknown Gantt task {task_id}"))?;
         let start_day = patch.start_day.unwrap_or(task.start_day);
         let mut end_day = patch.end_day.unwrap_or(task.end_day);
         if end_day < start_day {
@@ -1171,121 +1138,87 @@ fn rewrite_gantt_task_lines(
             format_gantt_day(end_day, &gantt.date_format)
         };
 
-        let mut replaced = false;
-        for line in &mut lines {
-            let trimmed = line.trim();
-            if trimmed.is_empty() || trimmed.starts_with("%%") || trimmed.starts_with("section ") {
-                continue;
+        let line_index = task.source_line;
+        let original = lines
+            .get(line_index)
+            .ok_or_else(|| anyhow!("missing task line"))?;
+        let ending = &original[original.trim_end_matches(['\r', '\n']).len()..];
+        let trimmed = original.trim();
+        let had_semicolon = trimmed.ends_with(';');
+        let normalized = trimmed.trim_end_matches(';').trim();
+        let Some((title_part, metadata_part)) = normalized.split_once(':') else {
+            bail!("invalid source line for task {task_id}");
+        };
+        let metadata_tokens: Vec<String> = metadata_part
+            .split(',')
+            .map(str::trim)
+            .filter(|token| !token.is_empty())
+            .map(ToString::to_string)
+            .collect();
+
+        let mut tags = Vec::new();
+        let mut idx = 0_usize;
+        while idx < metadata_tokens.len() {
+            let lower = metadata_tokens[idx].to_ascii_lowercase();
+            if matches!(
+                lower.as_str(),
+                "active" | "done" | "crit" | "milestone" | "milestore" | "vert"
+            ) {
+                tags.push(metadata_tokens[idx].clone());
+                idx += 1;
+            } else {
+                break;
             }
+        }
 
-            let had_semicolon = trimmed.ends_with(';');
-            let normalized = trimmed.trim_end_matches(';').trim();
-            let Some((title_part, metadata_part)) = normalized.split_once(':') else {
-                continue;
-            };
-
-            let metadata_tokens: Vec<String> = metadata_part
-                .split(',')
-                .map(str::trim)
-                .filter(|token| !token.is_empty())
-                .map(ToString::to_string)
-                .collect();
-
-            if !metadata_tokens.iter().any(|token| token == task_id) {
-                continue;
-            }
-
-            let mut tags = Vec::new();
-            let mut idx = 0_usize;
-            while idx < metadata_tokens.len() {
-                let lower = metadata_tokens[idx].to_ascii_lowercase();
-                if matches!(
-                    lower.as_str(),
-                    "active" | "done" | "crit" | "milestone" | "milestore" | "vert"
-                ) {
-                    tags.push(metadata_tokens[idx].clone());
-                    idx += 1;
-                } else {
-                    break;
-                }
-            }
-
-            let mut new_meta = Vec::new();
-            new_meta.extend(tags);
+        let mut new_meta = Vec::new();
+        new_meta.extend(tags);
+        if task.explicit_id {
             new_meta.push(task_id.to_string());
-            new_meta.push(start_text.clone());
-            new_meta.push(end_text.clone());
-
-            let indent_len = line.len().saturating_sub(line.trim_start().len());
-            let indent = &line[..indent_len];
-            let mut rebuilt = format!("{indent}{}: {}", title_part.trim_end(), new_meta.join(", "));
-            if had_semicolon {
-                rebuilt.push(';');
-            }
-            *line = rebuilt;
-            replaced = true;
-            break;
         }
+        new_meta.push(start_text.clone());
+        new_meta.push(end_text.clone());
 
-        if !replaced {
-            let Some(task_index) = task_index_by_id.get(task_id.as_str()).copied() else {
-                continue;
-            };
-            let Some(line_index) = task_line_indices.get(task_index).copied() else {
-                continue;
-            };
-            let original = &lines[line_index];
-            let trimmed = original.trim();
-            let had_semicolon = trimmed.ends_with(';');
-            let normalized = trimmed.trim_end_matches(';').trim();
-            let Some((title_part, metadata_part)) = normalized.split_once(':') else {
-                continue;
-            };
-            let metadata_tokens: Vec<String> = metadata_part
-                .split(',')
-                .map(str::trim)
-                .filter(|token| !token.is_empty())
-                .map(ToString::to_string)
-                .collect();
-
-            let mut tags = Vec::new();
-            let mut idx = 0_usize;
-            while idx < metadata_tokens.len() {
-                let lower = metadata_tokens[idx].to_ascii_lowercase();
-                if matches!(
-                    lower.as_str(),
-                    "active" | "done" | "crit" | "milestone" | "milestore" | "vert"
-                ) {
-                    tags.push(metadata_tokens[idx].clone());
-                    idx += 1;
-                } else {
-                    break;
-                }
-            }
-
-            let mut new_meta = Vec::new();
-            new_meta.extend(tags);
-            if !task_id.starts_with("task_") {
-                new_meta.push(task_id.to_string());
-            }
-            new_meta.push(start_text.clone());
-            new_meta.push(end_text.clone());
-
-            let indent_len = original.len().saturating_sub(original.trim_start().len());
-            let indent = &original[..indent_len];
-            let mut rebuilt = format!("{indent}{}: {}", title_part.trim_end(), new_meta.join(", "));
-            if had_semicolon {
-                rebuilt.push(';');
-            }
-            lines[line_index] = rebuilt;
+        let indent_len = original.len().saturating_sub(original.trim_start().len());
+        let indent = &original[..indent_len];
+        let spacing = &metadata_part[..metadata_part.len() - metadata_part.trim_start().len()];
+        let mut rebuilt = format!("{indent}{title_part}:{spacing}{}", new_meta.join(", "));
+        if had_semicolon {
+            rebuilt.push(';');
         }
+        rebuilt.push_str(ending);
+        lines[line_index] = rebuilt;
     }
+    let mut output = definition.to_owned();
+    output.replace_range(range, &lines.concat());
+    Ok(output)
+}
 
-    let mut output = lines.join("\n");
-    if definition.ends_with('\n') {
-        output.push('\n');
-    }
-    output
+#[test]
+fn task_edits_skip_titles_and_directives() -> Result<()> {
+    let source = "gantt\ntitle Q1: Plan\naxisFormat %H:%M\n%% note: keep\nBuild :2026-01-01, 1d\nShip :ship, 2026-01-08, 1d\n";
+    let mut diagram = Diagram::parse(source)?;
+    let DiagramKind::Gantt(data) = &diagram.kind else {
+        panic!()
+    };
+    let updates = HashMap::from([(
+        "task_1".to_owned(),
+        Some(GanttTaskLayoutUpdate {
+            start_day: Some(0.),
+            end_day: Some(1.),
+        }),
+    )]);
+    let moved = rewrite_gantt_task_lines(source, data, &updates)?;
+    assert_eq!(
+        moved,
+        source.replace("2026-01-01, 1d", "1970-01-01, 1970-01-02")
+    );
+    assert!(diagram.remove_node("task_1"));
+    assert_eq!(
+        diagram.to_definition(),
+        source.replace("Build :2026-01-01, 1d\n", "")
+    );
+    Ok(())
 }
 
 async fn put_node_image(
@@ -1379,13 +1312,11 @@ async fn put_node_image(
 }
 
 fn merge_source_and_overrides(definition: &str, overrides: &LayoutOverrides) -> Result<String> {
-    let trimmed = definition.trim_end_matches('\n');
-    let mut output = trimmed.to_string();
-    output.push('\n');
-
     if overrides.is_empty() {
-        return Ok(output);
+        return Ok(definition.to_owned());
     }
+    let mut output = definition.trim_end_matches('\n').to_owned();
+    output.push('\n');
 
     let json = serde_json::to_string_pretty(overrides)?;
     if json.trim() == "{}" {

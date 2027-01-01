@@ -1088,7 +1088,7 @@ impl EditorCore {
         if !diagram.remove_node(id) {
             return Ok(false);
         }
-        self.definition = diagram.to_definition();
+        self.definition = diagram.to_definition_in(&self.definition);
         let node_ids: HashSet<String> = diagram.nodes.keys().cloned().collect();
         let edge_ids: HashSet<String> = diagram.edges.iter().map(edge_identifier).collect();
         self.overrides.prune(&node_ids, &edge_ids);
@@ -1101,7 +1101,7 @@ impl EditorCore {
         if !diagram.remove_edge_by_identifier(id) {
             return Ok(false);
         }
-        self.definition = diagram.to_definition();
+        self.definition = diagram.to_definition_in(&self.definition);
         let node_ids: HashSet<String> = diagram.nodes.keys().cloned().collect();
         let edge_ids: HashSet<String> = diagram.edges.iter().map(edge_identifier).collect();
         self.overrides.prune(&node_ids, &edge_ids);
@@ -1198,13 +1198,11 @@ fn gantt_x_to_day_with_limits(
 }
 
 fn merge_source_and_overrides(definition: &str, overrides: &LayoutOverrides) -> Result<String> {
-    let trimmed = definition.trim_end_matches('\n');
-    let mut output = trimmed.to_string();
-    output.push('\n');
-
     if overrides.is_empty() {
-        return Ok(output);
+        return Ok(definition.to_owned());
     }
+    let mut output = definition.trim_end_matches('\n').to_owned();
+    output.push('\n');
 
     let json = serde_json::to_string_pretty(overrides)?;
     if json.trim() == "{}" {
@@ -1443,4 +1441,20 @@ mod wasm {
     fn to_js_error<E: std::fmt::Display>(err: E) -> JsValue {
         JsValue::from_str(&err.to_string())
     }
+}
+
+#[test]
+fn deletion_preserves_document_and_reopens_blank_flowchart() {
+    let mut editor=EditorCore::from_source("# Notes\n```mermaid\ngraph TD\nA[\"one;two\"]\nB\n%% OXDRAW CODE A a.rs\n%% OXDRAW CODE B b.rs\n```\nTail","white").unwrap();
+    assert!(editor.delete_node("B").unwrap());
+    let text = editor.source().unwrap();
+    assert!(text.starts_with("# Notes\n```mermaid\n"));
+    assert!(text.ends_with("```\nTail"));
+    assert!(text.contains("%% OXDRAW CODE A a.rs"));
+    assert!(!text.contains("b.rs"));
+    assert_eq!(Diagram::parse(&text).unwrap().nodes["A"].label, "one;two");
+    assert!(editor.delete_node("A").unwrap());
+    let blank = EditorCore::from_source(&editor.source().unwrap(), "white").unwrap();
+    assert!(blank.view_model().unwrap().nodes.is_empty());
+    blank.render_svg().unwrap();
 }

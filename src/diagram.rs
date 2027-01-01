@@ -83,6 +83,8 @@ pub struct GanttData {
 
 #[derive(Debug, Clone)]
 pub struct GanttTask {
+    pub source_line: usize,
+    pub explicit_id: bool,
     pub id: String,
     pub label: String,
     pub section_index: usize,
@@ -123,13 +125,14 @@ impl LayoutOverrides {
 
 impl Diagram {
     pub fn parse(definition: &str) -> Result<Self> {
-        let definition = extract_mermaid_diagram_source(definition);
+        let definition = &definition[mermaid_range(definition)];
         let mut image_comments: HashMap<String, NodeImage> = HashMap::new();
-        let mut content_lines: Vec<String> = Vec::new();
+        let mut content_lines = Vec::new();
+        let mut line_numbers = Vec::new();
         let mut in_frontmatter = false;
         let mut seen_content = false;
 
-        for raw_line in definition.lines() {
+        for (line_number, raw_line) in definition.lines().enumerate() {
             let trimmed = raw_line.trim();
             if trimmed.is_empty() {
                 continue;
@@ -151,6 +154,7 @@ impl Diagram {
                 continue;
             }
 
+            line_numbers.push(line_number);
             content_lines.push(trimmed.to_string());
             seen_content = true;
         }
@@ -168,7 +172,10 @@ impl Diagram {
             .to_ascii_lowercase();
 
         if keyword == "gantt" {
-            return parse_gantt_diagram(lines.collect(), &definition);
+            return parse_gantt_diagram(
+                line_numbers.into_iter().skip(1).zip(lines).collect(),
+                &definition,
+            );
         }
 
         let mut statements = split_statements(&header).into_iter();
@@ -268,10 +275,6 @@ impl Diagram {
                 bail!("image comment references unknown node '{node_id}'");
             };
             apply_image_to_node(node, image);
-        }
-
-        if nodes.is_empty() {
-            bail!("diagram does not declare any nodes");
         }
 
         Ok(Self {
@@ -2901,6 +2904,19 @@ impl Diagram {
     }
 
     pub fn remove_node(&mut self, node_id: &str) -> bool {
+        if let DiagramKind::Gantt(data) = &self.kind {
+            let Some(task) = data.tasks.iter().find(|task| task.id == node_id) else {
+                return false;
+            };
+            let mut lines: Vec<_> = data.original_source.split_inclusive('\n').collect();
+            lines.remove(task.source_line);
+            // Rebuild generated IDs and reject edits leaving an invalid schedule.
+            let Ok(updated) = Self::parse(&lines.concat()) else {
+                return false;
+            };
+            *self = updated;
+            return true;
+        }
         let existed = self.nodes.remove(node_id).is_some();
         if existed {
             self.order.retain(|id| id != node_id);
@@ -2916,6 +2932,29 @@ impl Diagram {
         let before = self.edges.len();
         self.edges.retain(|edge| edge_identifier(edge) != edge_id);
         before != self.edges.len()
+    }
+
+    // Keep the document envelope and live code mappings across structural edits.
+    pub fn to_definition_in(&self, source: &str) -> String {
+        let range = mermaid_range(source);
+        let mut body = self.to_definition();
+        if matches!(self.kind, DiagramKind::Flowchart) {
+            for line in source[range.clone()].lines() {
+                if let Some(mapping) = line.trim_start().strip_prefix("%% OXDRAW CODE ") {
+                    if mapping
+                        .split_whitespace()
+                        .next()
+                        .is_some_and(|id| self.nodes.contains_key(id))
+                    {
+                        body.push_str(line);
+                        body.push('\n');
+                    }
+                }
+            }
+        }
+        let mut result = source.to_owned();
+        result.replace_range(range, &body);
+        result
     }
 
     pub fn to_definition(&self) -> String {
@@ -3019,7 +3058,11 @@ impl Diagram {
     }
 
     fn format_node_line(id: &str, node: &Node) -> String {
-        node.shape.format_spec(id, &node.label)
+        if node.label.contains(';') {
+            node.shape.format_spec(id, &format!("\"{}\"", node.label))
+        } else {
+            node.shape.format_spec(id, &node.label)
+        }
     }
 
     fn format_image_comment(id: &str, image: &NodeImage) -> String {
@@ -4664,7 +4707,13 @@ pub fn align_geometry(
     nodes: &HashMap<String, Node>,
 ) -> Result<Geometry> {
     if positions.is_empty() {
-        bail!("diagram does not declare any nodes");
+        return Ok(Geometry {
+            positions: HashMap::new(),
+            edges: HashMap::new(),
+            subgraphs: Vec::new(),
+            width: START_OFFSET * 2. + NODE_WIDTH,
+            height: START_OFFSET * 2. + NODE_HEIGHT,
+        });
     }
 
     let mut min_x = f32::MAX;
@@ -5115,46 +5164,25 @@ fn parse_graph_header(line: &str) -> Result<Direction> {
     Ok(direction)
 }
 
-fn extract_mermaid_diagram_source(source: &str) -> String {
+pub(crate) fn mermaid_range(source: &str) -> std::ops::Range<usize> {
     if starts_with_supported_diagram_header(source) {
-        return source.to_string();
+        return 0..source.len();
     }
-
-    let mut in_mermaid_fence = false;
-    let mut block_lines: Vec<String> = Vec::new();
-
-    for line in source.lines() {
-        let trimmed = line.trim();
-
-        if !in_mermaid_fence {
-            if let Some(info) = trimmed.strip_prefix("```") {
-                let language = info.trim().to_ascii_lowercase();
-                if language.starts_with("mermaid") {
-                    in_mermaid_fence = true;
-                    block_lines.clear();
+    let mut start = None;
+    let mut offset = 0;
+    for line in source.split_inclusive('\n') {
+        if let Some(info) = line.trim().strip_prefix("```") {
+            if let Some(begin) = start.take() {
+                if starts_with_supported_diagram_header(&source[begin..offset]) {
+                    return begin..offset;
                 }
+            } else if info.trim().to_ascii_lowercase().starts_with("mermaid") {
+                start = Some(offset + line.len());
             }
-            continue;
         }
-
-        if trimmed.starts_with("```") {
-            let candidate = block_lines.join("\n");
-            if starts_with_supported_diagram_header(&candidate) {
-                let mut normalized = candidate;
-                if !normalized.ends_with('\n') {
-                    normalized.push('\n');
-                }
-                return normalized;
-            }
-            in_mermaid_fence = false;
-            block_lines.clear();
-            continue;
-        }
-
-        block_lines.push(line.to_string());
+        offset += line.len();
     }
-
-    source.to_string()
+    0..source.len()
 }
 
 fn starts_with_supported_diagram_header(source: &str) -> bool {
@@ -5186,7 +5214,7 @@ fn starts_with_supported_diagram_header(source: &str) -> bool {
     false
 }
 
-fn parse_gantt_diagram(lines: Vec<String>, original_source: &str) -> Result<Diagram> {
+fn parse_gantt_diagram(lines: Vec<(usize, String)>, original_source: &str) -> Result<Diagram> {
     let mut nodes: HashMap<String, Node> = HashMap::new();
     let mut order: Vec<String> = Vec::new();
     let mut edges: Vec<Edge> = Vec::new();
@@ -5208,7 +5236,7 @@ fn parse_gantt_diagram(lines: Vec<String>, original_source: &str) -> Result<Diag
     let mut gantt_start_by_id: HashMap<String, f64> = HashMap::new();
     let mut gantt_end_by_id: HashMap<String, f64> = HashMap::new();
 
-    for raw_line in lines {
+    for (source_line, raw_line) in lines {
         let mut line = raw_line.trim();
         if line.is_empty() || line.starts_with("%%") {
             continue;
@@ -5360,6 +5388,7 @@ fn parse_gantt_diagram(lines: Vec<String>, original_source: &str) -> Result<Diag
             node_membership.insert(node_id.clone(), Vec::new());
         }
 
+        let explicit_id = explicit_task_id.is_some();
         if let Some(explicit) = explicit_task_id {
             logical_id_to_node.insert(explicit, node_id.clone());
         }
@@ -5368,6 +5397,8 @@ fn parse_gantt_diagram(lines: Vec<String>, original_source: &str) -> Result<Diag
         let (_, start, end) = parse_gantt_timing_descriptors(descriptors);
         timings.push((start, end));
         gantt_tasks.push(GanttTask {
+            source_line,
+            explicit_id,
             id: node_id.clone(),
             label: task_title.to_string(),
             section_index: current_section.unwrap_or(0),
