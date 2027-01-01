@@ -12,7 +12,7 @@ import { createWasmEditor, type WasmEditorCore } from "./wasmEditor";
 type Mode = "server" | "local";
 const MODE: Mode = process.env.NEXT_PUBLIC_OXDRAW_MODE === "local" ? "local" : "server";
 
-const API_BASE = process.env.NEXT_PUBLIC_OXDRAW_API ?? "http://127.0.0.1:5151";
+const API_BASE = process.env.NEXT_PUBLIC_OXDRAW_API ?? (process.env.NODE_ENV === "development" ? "http://127.0.0.1:5151" : "");
 const LOCAL_SOURCE_KEY = "oxdraw.local.source.v1";
 const LOCAL_BACKGROUND_KEY = "oxdraw.local.background.v1";
 const LOCAL_SOURCE_PATH = "playground.mmd";
@@ -27,6 +27,7 @@ const LOCAL_SAMPLE_SOURCE = `graph TD
     F -->|No| G[Done]
 `;
 
+let draftKey = LOCAL_SOURCE_KEY;
 let localCorePromise: Promise<WasmEditorCore> | null = null;
 let localCore: WasmEditorCore | null = null;
 
@@ -153,8 +154,9 @@ async function ensureLocalCore(): Promise<WasmEditorCore> {
       const sharedToken = readLocalShareTokenFromUrl();
       if (sharedToken) {
         try {
-          source = await decodeLocalShareSource(sharedToken);
-          writeLocalStorage(LOCAL_SOURCE_KEY, source);
+          const key = LOCAL_SOURCE_KEY + ".share." + sharedToken;
+          source = readLocalStorage(key) ?? await decodeLocalShareSource(sharedToken);
+          draftKey = key;
         } catch (error) {
           console.warn("Failed to decode shared diagram URL.", error);
         }
@@ -184,13 +186,15 @@ function localDiagramFromCore(core: WasmEditorCore): DiagramData {
   };
 }
 
-function toLocalLayoutPayload(update: LayoutUpdate): Record<string, unknown> {
+function toLayoutPayload(update: LayoutUpdate): Record<string, unknown> {
   const payload: Record<string, unknown> = {};
   if (update.nodes && Object.keys(update.nodes).length > 0) {
     payload.nodes = update.nodes;
   }
   if (update.edges && Object.keys(update.edges).length > 0) {
-    payload.edges = update.edges;
+    payload.edges = Object.fromEntries(
+      Object.entries(update.edges).map(([id, edge]) => [id, { points: edge.points ?? [] }])
+    );
   }
   if (update.ganttTasks && Object.keys(update.ganttTasks).length > 0) {
     const entries: Array<[string, { start_day?: number; end_day?: number } | null]> = [];
@@ -268,7 +272,7 @@ function toLocalStylePayload(update: StyleUpdate): Record<string, unknown> {
 
 function persistLocalCore(core: WasmEditorCore, overrideSource?: string): void {
   const source = overrideSource ?? core.source();
-  writeLocalStorage(LOCAL_SOURCE_KEY, source);
+  writeLocalStorage(draftKey, source);
 }
 
 export function isLocalMode(): boolean {
@@ -323,39 +327,14 @@ export async function fetchDiagram(): Promise<DiagramData> {
 }
 
 export async function updateLayout(update: LayoutUpdate): Promise<void> {
-  const payload: Record<string, unknown> = {};
-  if (update.nodes && Object.keys(update.nodes).length > 0) {
-    payload.nodes = update.nodes;
-  }
-  if (update.edges && Object.keys(update.edges).length > 0) {
-    payload.edges = update.edges;
-  }
-  if (update.ganttTasks && Object.keys(update.ganttTasks).length > 0) {
-    const entries: Array<[string, { start_day?: number; end_day?: number } | null]> = [];
-    for (const [taskId, value] of Object.entries(update.ganttTasks)) {
-      if (value === null) {
-        entries.push([taskId, null]);
-        continue;
-      }
-      const taskPatch: { start_day?: number; end_day?: number } = {};
-      if (value.startDay !== undefined) {
-        taskPatch.start_day = value.startDay;
-      }
-      if (value.endDay !== undefined) {
-        taskPatch.end_day = value.endDay;
-      }
-      entries.push([taskId, taskPatch]);
-    }
-    payload.gantt_tasks = Object.fromEntries(entries);
-  }
-
+  const payload = toLayoutPayload(update);
   if (Object.keys(payload).length === 0) {
     return;
   }
 
   if (MODE === "local") {
     const core = await ensureLocalCore();
-    core.applyLayoutUpdate(toLocalLayoutPayload(update));
+    core.applyLayoutUpdate(payload);
     persistLocalCore(core);
     return;
   }
