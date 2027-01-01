@@ -481,7 +481,7 @@ impl ServeState {
         self.rewrite_file_with_overrides(&snapshot).await
     }
 
-    async fn prune_overrides_for(&self, diagram: &Diagram) -> Result<()> {
+    async fn save_deletion(&self, diagram: &Diagram, source: &str) -> Result<()> {
         let node_ids: HashSet<String> = diagram.nodes.keys().cloned().collect();
         let edge_ids: HashSet<String> = diagram
             .edges
@@ -495,9 +495,10 @@ impl ServeState {
             overrides.clone()
         };
 
-        let definition = diagram.to_definition();
-        self.write_definition_with_overrides(&definition, &snapshot)
-            .await
+        let definition = diagram.to_definition_in(source);
+        let merged = merge_source_and_overrides(&definition, &snapshot)?;
+        tokio::fs::write(&self.source_path, merged).await?;
+        Ok(())
     }
 
     async fn replace_source(&self, contents: &str) -> Result<()> {
@@ -554,47 +555,36 @@ impl ServeState {
     }
 
     async fn remove_node(&self, node_id: &str) -> Result<bool> {
-        let diagram = {
-            let _guard = self.source_lock.lock().await;
-            let source = tokio::fs::read_to_string(&self.source_path)
-                .await
-                .with_context(|| format!("failed to read '{}'", self.source_path.display()))?;
-            let mut diagram = Diagram::parse(&source)?;
-            if diagram.nodes.len() == 1 && diagram.nodes.contains_key(node_id) {
-                bail!("diagram must contain at least one node");
-            }
-            if !diagram.remove_node(node_id) {
-                return Ok(false);
-            }
-            let rewritten = diagram.to_definition();
-            tokio::fs::write(&self.source_path, rewritten.as_bytes())
-                .await
-                .with_context(|| format!("failed to write '{}'", self.source_path.display()))?;
-            diagram
-        };
-
-        self.prune_overrides_for(&diagram).await?;
+        let _guard = self.source_lock.lock().await;
+        let source = tokio::fs::read_to_string(&self.source_path)
+            .await
+            .with_context(|| format!("failed to read '{}'", self.source_path.display()))?;
+        let (source, _) = split_source_and_overrides(&source)?;
+        let mut diagram = Diagram::parse(&source)?;
+        if matches!(diagram.kind, DiagramKind::Gantt(_))
+            && diagram.nodes.len() == 1
+            && diagram.nodes.contains_key(node_id)
+        {
+            bail!("diagram must contain at least one node");
+        }
+        if !diagram.remove_node(node_id) {
+            return Ok(false);
+        }
+        self.save_deletion(&diagram, &source).await?;
         Ok(true)
     }
 
     async fn remove_edge(&self, edge_id: &str) -> Result<bool> {
-        let diagram = {
-            let _guard = self.source_lock.lock().await;
-            let source = tokio::fs::read_to_string(&self.source_path)
-                .await
-                .with_context(|| format!("failed to read '{}'", self.source_path.display()))?;
-            let mut diagram = Diagram::parse(&source)?;
-            if !diagram.remove_edge_by_identifier(edge_id) {
-                return Ok(false);
-            }
-            let rewritten = diagram.to_definition();
-            tokio::fs::write(&self.source_path, rewritten.as_bytes())
-                .await
-                .with_context(|| format!("failed to write '{}'", self.source_path.display()))?;
-            diagram
-        };
-
-        self.prune_overrides_for(&diagram).await?;
+        let _guard = self.source_lock.lock().await;
+        let source = tokio::fs::read_to_string(&self.source_path)
+            .await
+            .with_context(|| format!("failed to read '{}'", self.source_path.display()))?;
+        let (source, _) = split_source_and_overrides(&source)?;
+        let mut diagram = Diagram::parse(&source)?;
+        if !diagram.remove_edge_by_identifier(edge_id) {
+            return Ok(false);
+        }
+        self.save_deletion(&diagram, &source).await?;
         Ok(true)
     }
 
@@ -610,7 +600,7 @@ impl ServeState {
             bail!("node '{node_id}' not found");
         };
         node.image = image;
-        let rewritten = diagram.to_definition();
+        let rewritten = diagram.to_definition_in(&definition);
         let merged = merge_source_and_overrides(&rewritten, &overrides_snapshot)?;
         tokio::fs::write(&self.source_path, merged.as_bytes())
             .await
@@ -633,7 +623,7 @@ impl ServeState {
             bail!("node '{node_id}' does not have an image to update");
         };
         image.padding = padding;
-        let rewritten = diagram.to_definition();
+        let rewritten = diagram.to_definition_in(&definition);
         let merged = merge_source_and_overrides(&rewritten, &overrides_snapshot)?;
         tokio::fs::write(&self.source_path, merged.as_bytes())
             .await
@@ -1379,13 +1369,11 @@ async fn put_node_image(
 }
 
 fn merge_source_and_overrides(definition: &str, overrides: &LayoutOverrides) -> Result<String> {
-    let trimmed = definition.trim_end_matches('\n');
-    let mut output = trimmed.to_string();
-    output.push('\n');
-
     if overrides.is_empty() {
-        return Ok(output);
+        return Ok(definition.to_owned());
     }
+    let mut output = definition.trim_end_matches('\n').to_owned();
+    output.push('\n');
 
     let json = serde_json::to_string_pretty(overrides)?;
     if json.trim() == "{}" {

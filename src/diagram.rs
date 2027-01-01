@@ -123,7 +123,7 @@ impl LayoutOverrides {
 
 impl Diagram {
     pub fn parse(definition: &str) -> Result<Self> {
-        let definition = extract_mermaid_diagram_source(definition);
+        let definition = &definition[mermaid_range(definition)];
         let mut image_comments: HashMap<String, NodeImage> = HashMap::new();
         let mut content_lines: Vec<String> = Vec::new();
         let mut in_frontmatter = false;
@@ -265,10 +265,6 @@ impl Diagram {
                 bail!("image comment references unknown node '{node_id}'");
             };
             apply_image_to_node(node, image);
-        }
-
-        if nodes.is_empty() {
-            bail!("diagram does not declare any nodes");
         }
 
         Ok(Self {
@@ -2903,6 +2899,29 @@ impl Diagram {
         before != self.edges.len()
     }
 
+    // Keep the document envelope and live code mappings across structural edits.
+    pub fn to_definition_in(&self, source: &str) -> String {
+        let range = mermaid_range(source);
+        let mut body = self.to_definition();
+        if matches!(self.kind, DiagramKind::Flowchart) {
+            for line in source[range.clone()].lines() {
+                if let Some(mapping) = line.trim_start().strip_prefix("%% OXDRAW CODE ") {
+                    if mapping
+                        .split_whitespace()
+                        .next()
+                        .is_some_and(|id| self.nodes.contains_key(id))
+                    {
+                        body.push_str(line);
+                        body.push('\n');
+                    }
+                }
+            }
+        }
+        let mut result = source.to_owned();
+        result.replace_range(range, &body);
+        result
+    }
+
     pub fn to_definition(&self) -> String {
         if let DiagramKind::Gantt(gantt) = &self.kind {
             let mut source = gantt.original_source.clone();
@@ -3004,7 +3023,11 @@ impl Diagram {
     }
 
     fn format_node_line(id: &str, node: &Node) -> String {
-        node.shape.format_spec(id, &node.label)
+        if node.label.contains(';') {
+            node.shape.format_spec(id, &format!("\"{}\"", node.label))
+        } else {
+            node.shape.format_spec(id, &node.label)
+        }
     }
 
     fn format_image_comment(id: &str, image: &NodeImage) -> String {
@@ -4626,7 +4649,13 @@ pub fn align_geometry(
     nodes: &HashMap<String, Node>,
 ) -> Result<Geometry> {
     if positions.is_empty() {
-        bail!("diagram does not declare any nodes");
+        return Ok(Geometry {
+            positions: HashMap::new(),
+            edges: HashMap::new(),
+            subgraphs: Vec::new(),
+            width: START_OFFSET * 2. + NODE_WIDTH,
+            height: START_OFFSET * 2. + NODE_HEIGHT,
+        });
     }
 
     let mut min_x = f32::MAX;
@@ -5077,46 +5106,25 @@ fn parse_graph_header(line: &str) -> Result<Direction> {
     Ok(direction)
 }
 
-fn extract_mermaid_diagram_source(source: &str) -> String {
+pub(crate) fn mermaid_range(source: &str) -> std::ops::Range<usize> {
     if starts_with_supported_diagram_header(source) {
-        return source.to_string();
+        return 0..source.len();
     }
-
-    let mut in_mermaid_fence = false;
-    let mut block_lines: Vec<String> = Vec::new();
-
-    for line in source.lines() {
-        let trimmed = line.trim();
-
-        if !in_mermaid_fence {
-            if let Some(info) = trimmed.strip_prefix("```") {
-                let language = info.trim().to_ascii_lowercase();
-                if language.starts_with("mermaid") {
-                    in_mermaid_fence = true;
-                    block_lines.clear();
+    let mut start = None;
+    let mut offset = 0;
+    for line in source.split_inclusive('\n') {
+        if let Some(info) = line.trim().strip_prefix("```") {
+            if let Some(begin) = start.take() {
+                if starts_with_supported_diagram_header(&source[begin..offset]) {
+                    return begin..offset;
                 }
+            } else if info.trim().to_ascii_lowercase().starts_with("mermaid") {
+                start = Some(offset + line.len());
             }
-            continue;
         }
-
-        if trimmed.starts_with("```") {
-            let candidate = block_lines.join("\n");
-            if starts_with_supported_diagram_header(&candidate) {
-                let mut normalized = candidate;
-                if !normalized.ends_with('\n') {
-                    normalized.push('\n');
-                }
-                return normalized;
-            }
-            in_mermaid_fence = false;
-            block_lines.clear();
-            continue;
-        }
-
-        block_lines.push(line.to_string());
+        offset += line.len();
     }
-
-    source.to_string()
+    0..source.len()
 }
 
 fn starts_with_supported_diagram_header(source: &str) -> bool {

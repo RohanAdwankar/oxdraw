@@ -66,6 +66,9 @@ pub fn split_source_and_overrides(
         );
     }
 
+    if !found_block {
+        return Ok((source.to_owned(), crate::LayoutOverrides::default()));
+    }
     let mut definition = definition_lines.join("\n");
     if source.ends_with('\n') {
         definition.push('\n');
