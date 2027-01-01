@@ -84,6 +84,7 @@ select {
 }
 button,
 select,
+.node-label,
 input[type="number"] {
   background: var(--bg-tertiary);
   border: 1px solid var(--border-color);
@@ -114,6 +115,8 @@ button[aria-pressed="true"] {
   background: var(--bg-tertiary);
   color: var(--accent-primary);
 }
+.diagram-canvas .add-node,
+.diagram-canvas .add-node:hover:enabled,
 .actions .primary,
 .actions .primary:hover:enabled {
   background: #c0f78b;
@@ -609,4 +612,19 @@ input[type="color"]::-webkit-color-swatch {
   color: var(--accent-primary);
   background: var(--bg-tertiary);
   font-weight: 600;
+}
+.diagram-canvas {
+  container-type: inline-size;
+}
+.diagram-canvas .add-node {
+  margin-left: 6px;
+  padding-inline: 12px;
+}
+.section-heading {
+  justify-content: space-between;
+}
+@container (max-width: 360px) {
+  .zoom-controls {
+    bottom: 72px;
+  }
 }

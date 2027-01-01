@@ -3,6 +3,8 @@
 import type { CodeMapMapping, DiagramData, LayoutUpdate, Point } from "../lib/types";
 
 export interface DiagramCanvasProps {
+  onAddNode?: () => void;
+  addDisabled?: boolean;
   diagram: DiagramData;
   onNodeMove: (id: string, position: Point | null) => void;
   onLayoutUpdate?: (update: LayoutUpdate) => void;

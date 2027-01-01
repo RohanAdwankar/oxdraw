@@ -2,7 +2,7 @@
 
 [![Watch the Oxdraw editor demo](docs/editor-preview.png)](docs/editor-demo.mp4)
 
-[Watch the demo (MP4)](docs/editor-demo.mp4) · [Try the editor](https://rohanadwankar.github.io/oxdraw/)
+[Watch how to add, reshape, and drag nodes (MP4)](docs/editor-demo.mp4) · [Try the editor](https://rohanadwankar.github.io/oxdraw/)
 
 ## Overview
 

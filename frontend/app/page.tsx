@@ -1,5 +1,6 @@
 'use client';
 
+import { addNode, editNode } from "../lib/nodeEdits";
 import {
   ChangeEvent,
   KeyboardEvent as ReactKeyboardEvent,
@@ -389,6 +390,7 @@ export default function Home() {
   const [selectedFile, setSelectedFile] = useState<{ path: string; content: string } | null>(null);
   const [highlightedLines, setHighlightedLines] = useState<{ start: number; end: number } | null>(null);
   const [theme, setTheme] = useState<"light" | "dark">("dark");
+  const [connectNew, setConnectNew] = useState(true);
   const [grid,setGrid] = useState(true);
   const [searchResults, setSearchResults] = useState<SearchResult[] | null>(null);
   const [activeSearchIndex, setActiveSearchIndex] = useState<number>(0);
@@ -1560,6 +1562,43 @@ const edgeColorValue = useMemo(() => {
 const edgeLineValue = selectedEdge?.kind ?? "solid";
 const edgeArrowValue = selectedEdge?.arrowDirection ?? "forward";
 
+const editDisabled = saving || sourceSaving || dragging || sourceDraft !== source;
+const flowchart = diagram?.kind === "flowchart" && !codedownMode && !codeMapMode;
+const editableNode = flowchart && selectedNode &&
+  ["rectangle", "diamond", "stadium"].includes(selectedNode.shape);
+
+async function saveNodeEdit(next: string, createdId?: string) {
+  if (editDisabled || next === source) return;
+  setSaving(true);
+  try {
+    await updateSource(next);
+    await loadDiagram({ silent: true });
+    if (createdId) {
+      handleSelectNode(createdId);
+      if (window.innerWidth > 850) setIsPropertiesCollapsed(false);
+    }
+  } catch (err) {
+    setError((err as Error).message);
+  } finally {
+    setSaving(false);
+  }
+}
+
+function createNode() {
+  if (!diagram) return;
+  const next = addNode(source, diagram.nodes, connectNew ? selectedNode?.id : undefined);
+  void saveNodeEdit(next.source, next.id);
+}
+
+function changeNode(shape: string, label: string) {
+  if (!selectedNode) return;
+  try {
+    void saveNodeEdit(editNode(source, selectedNode, shape, label));
+  } catch (err) {
+    setError((err as Error).message);
+  }
+}
+
 const nodeControlsDisabled = !selectedNode || saving;
 const edgeControlsDisabled = !selectedEdge || saving;
 
@@ -1678,6 +1717,9 @@ return (
                   <button onClick={() => setIsPropertiesCollapsed(true)} title="Hide properties"><Icon name="right" /></button>
                 </div>
                 <div className="panel-body">
+                {flowchart && <label className="grid-setting">Connect new nodes
+                  <input type="checkbox" checked={connectNew} onChange={e => setConnectNew(e.target.checked)} />
+                </label>}
                 <label className="grid-setting">Dot grid<input type="checkbox" checked={grid} onChange={e=>setGrid(e.target.checked)} /></label>
                 {!hasSelection && diagram.kind !== "gantt" && <p>Select a node or connector to edit its appearance.</p>}
                 {diagram.kind === "gantt" && diagram.gantt ? (
@@ -1749,11 +1791,27 @@ return (
                 {selectedNode && (
                 <section className="style-section">
                   <header className="section-heading">
-                    <h3>Node</h3>
-                    <span className={selectedNode ? "section-caption" : "section-caption muted"}>
-                      {selectedNode ? selectedNode.label || selectedNode.id : "No node selected"}
-                    </span>
+                    <h3>Node {selectedNode.id}</h3>
+                    {editableNode ? (
+                      <select aria-label="Node type" value={selectedNode.shape} disabled={editDisabled}
+                        onChange={e => changeNode(e.target.value, selectedNode.label)}>
+                        <option value="rectangle">Process</option>
+                        <option value="diamond">Decision</option>
+                        <option value="stadium">Start / End</option>
+                      </select>
+                    ) : <span className="section-caption">{selectedNode.label}</span>}
                   </header>
+                  {editableNode && <label className="style-control">Label
+                    <input className="node-label" key={JSON.stringify([selectedNode.id, selectedNode.label])}
+                      defaultValue={selectedNode.label} disabled={editDisabled}
+                      onKeyDown={e => {
+                        if (e.key === "Escape") e.currentTarget.value = selectedNode.label;
+                        if (e.key === "Enter" || e.key === "Escape") e.currentTarget.blur();
+                      }}
+                      onBlur={e => {
+                        if (e.target.value !== selectedNode.label) changeNode(selectedNode.shape, e.target.value);
+                      }} />
+                  </label>}
                   <div className="style-controls" aria-disabled={nodeControlsDisabled}>
                     {!selectedNode.image && <div className="palette">
                       {["#cbd5e1","#93c5fd","#c4b5fd","#fcd98b","#fda4af","#86efcc","#c0f78b"].map(color =>
@@ -1993,6 +2051,8 @@ return (
               />
             ) : (
               <WasmDiagramCanvas
+                onAddNode={flowchart ? createNode : undefined}
+                addDisabled={editDisabled}
                 diagram={diagram}
                 onNodeMove={handleNodeMove}
                 onLayoutUpdate={handleLayoutUpdate}

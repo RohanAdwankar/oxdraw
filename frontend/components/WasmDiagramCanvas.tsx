@@ -145,6 +145,8 @@ const ZOOM_STEP = 1.15;
 
 export default function WasmDiagramCanvas({
   diagram,
+  onAddNode,
+  addDisabled,
   onNodeMove,
   onEdgeMove,
   onLayoutUpdate,
@@ -535,6 +537,12 @@ export default function WasmDiagramCanvas({
       <div className="tool-controls" onPointerDown={e => e.stopPropagation()}>
         <button title="Select a node or connector" aria-pressed={!pan} onClick={() => setPan(false)}><Icon name="pointer" /></button>
         <button title="Pan from anywhere, including nodes" aria-pressed={pan} onClick={() => setPan(true)}><Icon name="hand" /></button>
+        {onAddNode && <button className="add-node" title="Add node" aria-label="Add node"
+          disabled={addDisabled} onClick={() => {
+            setPan(false);
+            autoFit.current = true;
+            onAddNode();
+          }}><Icon name="plus" />Node</button>}
       </div>
       <div className="zoom-controls" onPointerDown={e => e.stopPropagation()}>
         <button type="button" onClick={zoomOut} title="Zoom out"><Icon name="minus" /></button>
