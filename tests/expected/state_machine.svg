@@ -43,10 +43,12 @@
   </g>
   <g class="node" data-id="Proc">
   <rect x="240.0" y="143.0" width="140.0" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <text x="310.0" y="168.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Processing</text>
+  <path class="node-icon" aria-hidden="true" transform="translate(252.0 159.0) scale(0.75)" d="M14 2 3 14h8l-1 8 11-12h-8Z" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="322.0" y="168.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Processing</text>
   </g>
   <g class="node" data-id="Done">
   <rect x="400.0" y="143.0" width="140.0" height="50.0" rx="30" ry="30" fill="#c4f1f9" stroke="#2d3748" stroke-width="2" />
-  <text x="470.0" y="168.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Completed</text>
+  <path class="node-icon" aria-hidden="true" transform="translate(412.0 159.0) scale(0.75)" d="M3 12l6 6L21 5" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="482.0" y="168.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Completed</text>
   </g>
 </svg>

@@ -1,0 +1,8 @@
+graph LR
+  A[Web client] --> B[API Gateway]
+  B --> C[Azure Functions]
+  C --> D[Azure Blob Storage]
+  B --> E[Cloud Run]
+  E --> F[BigQuery]
+  B --> G[Amazon SQS]
+  G --> H[Process payload]
