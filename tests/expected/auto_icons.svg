@@ -10,17 +10,17 @@
   </defs>
   <rect width="100%" height="100%" fill="white" />
   <g class="edge" data-id="A --&gt; B">
-  <line x1="230.0" y1="130.0" x2="230.0" y2="239.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  <line x1="230.0" y1="130.0" x2="230.0" y2="220.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   </g>
   <g class="edge" data-id="B --&gt; C">
-  <polyline points="214.4,285.2 150.0,369.0 150.0,399.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  <polyline points="204.0,298.8 150.0,369.0 150.0,399.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="130.9" y="355.0" width="38.2" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
     <text x="150.0" y="369.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">Yes</text>
   </g>
   </g>
   <g class="edge" data-id="B --&gt; D">
-  <polyline points="245.6,285.2 310.0,369.0 310.0,399.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  <polyline points="256.0,298.8 310.0,369.0 310.0,399.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="292.0" y="355.0" width="36.0" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
     <text x="310.0" y="369.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">No</text>
@@ -41,7 +41,7 @@
   <text x="242.0" y="105.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Client</text>
   </g>
   <g class="node" data-id="B">
-  <polygon points="230.0,240.0 311.8,265.0 230.0,290.0 148.2,265.0" fill="#fbcfe8" stroke="#2d3748" stroke-width="2" />
+  <polygon points="230.0,221.0 341.6,265.0 230.0,309.0 118.4,265.0" fill="#fbcfe8" stroke="#2d3748" stroke-width="2" />
   <text x="230.0" y="265.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Payload valid?</text>
   </g>
   <g class="node" data-id="C">

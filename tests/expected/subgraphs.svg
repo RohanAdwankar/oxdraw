@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1234" height="755" viewBox="0 0 1234 755" font-family="Inter, system-ui, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1286" height="774" viewBox="0 0 1286 774" font-family="Inter, system-ui, sans-serif">
   <defs>
         <marker id="arrow-end" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="strokeWidth">
             <path d="M1,1 L6,4 L1,7 z" fill="context-stroke" />
@@ -14,8 +14,8 @@
     <text x="100.0" y="100.0" fill="#2d3748" font-size="14" font-weight="600" text-anchor="start" dominant-baseline="hanging">RenderingPipeline</text>
   </g>
   <g class="subgraph" data-id="ErrorHandling">
-    <rect x="598.4" y="403.0" width="443.2" height="272.0" rx="16" ry="16" fill="#edf2f7" fill-opacity="0.7" stroke="#a0aec0" stroke-width="1.5" />
-    <text x="925.4" y="423.0" fill="#2d3748" font-size="14" font-weight="600" text-anchor="start" dominant-baseline="hanging">ErrorHandling</text>
+    <rect x="598.4" y="422.0" width="495.4" height="272.0" rx="16" ry="16" fill="#edf2f7" fill-opacity="0.7" stroke="#a0aec0" stroke-width="1.5" />
+    <text x="977.6" y="442.0" fill="#2d3748" font-size="14" font-weight="600" text-anchor="start" dominant-baseline="hanging">ErrorHandling</text>
   </g>
   <g class="edge" data-id="API --&gt; Queue">
   <line x1="268.0" y1="234.0" x2="287.0" y2="234.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
@@ -27,31 +27,31 @@
   <line x1="626.4" y1="234.0" x2="645.4" y2="234.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   </g>
   <g class="edge" data-id="Renderer --&gt; Retry">
-  <line x1="551.7" y1="259.0" x2="711.8" y2="535.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  <line x1="552.8" y1="259.0" x2="728.3" y2="540.3" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
-    <rect x="597.8" y="373.0" width="67.8" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
-    <text x="631.7" y="387.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">failure</text>
+    <rect x="606.7" y="375.7" width="67.8" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
+    <text x="640.6" y="389.7" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">failure</text>
   </g>
   </g>
   <g class="edge" data-id="Retry --&gt; Alert">
-  <polyline points="749.1,574.1 790.4,603.0 816.3,603.0 842.2,603.0 871.5,582.6" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  <polyline points="788.2,604.1 849.5,650.0 855.5,650.0 861.5,650.0 926.1,601.6" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
-    <rect x="775.0" y="589.0" width="82.6" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
-    <text x="816.3" y="603.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">exhausted</text>
+    <rect x="814.2" y="636.0" width="82.6" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
+    <text x="855.5" y="650.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">exhausted</text>
   </g>
   </g>
   <g class="edge" data-id="Retry --&gt; Queue">
-  <polyline points="724.5,582.0 724.5,636.0 541.2,636.0 358.0,636.0 358.0,305.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  <polyline points="750.6,620.0 750.6,674.0 554.3,674.0 358.0,674.0 358.0,305.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
-    <rect x="500.0" y="622.0" width="82.6" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
-    <text x="541.2" y="636.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">available</text>
+    <rect x="513.0" y="660.0" width="82.6" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
+    <text x="554.3" y="674.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">available</text>
   </g>
   </g>
   <g class="edge" data-id="Storage --&gt; CDN">
-  <line x1="776.3" y1="209.0" x2="847.3" y2="179.4" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  <line x1="778.0" y1="209.0" x2="897.8" y2="160.4" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   </g>
   <g class="edge" data-id="CDN --&gt; User">
-  <line x1="978.1" y1="154.0" x2="1012.6" y2="154.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  <line x1="1030.3" y1="135.0" x2="1064.8" y2="135.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   </g>
   <g class="node" data-id="API">
   <path d="M128.0,217.3 A70.0,8.3 0 0 1 268.0,217.3 L268.0,250.7 A70.0,8.3 0 0 1 128.0,250.7 Z" fill="#bbf7d0" stroke="#2d3748" stroke-width="2" />
@@ -72,22 +72,22 @@
   <text x="716.4" y="234.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">S3 Bucket</text>
   </g>
   <g class="node" data-id="Retry">
-  <polygon points="724.5,532.0 802.6,557.0 724.5,582.0 646.4,557.0" fill="#fbcfe8" stroke="#2d3748" stroke-width="2" />
-  <text x="724.5" y="557.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Retry Budget?</text>
+  <polygon points="750.6,532.0 854.8,576.0 750.6,620.0 646.4,576.0" fill="#fbcfe8" stroke="#2d3748" stroke-width="2" />
+  <text x="750.6" y="576.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Retry Budget?</text>
   </g>
   <g class="node" data-id="Alert">
-  <rect x="822.6" y="532.0" width="171.0" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <path class="node-icon" aria-hidden="true" transform="translate(834.6 548.0) scale(0.75)" d="M12 3 22 21H2Z M12 10v4m0 3v.3" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-  <text x="920.1" y="557.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">PagerDuty Alert</text>
+  <rect x="874.8" y="551.0" width="171.0" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
+  <path class="node-icon" aria-hidden="true" transform="translate(886.8 567.0) scale(0.75)" d="M12 3 22 21H2Z M12 10v4m0 3v.3" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="972.3" y="576.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">PagerDuty Alert</text>
   </g>
   <g class="node" data-id="CDN">
-  <rect x="838.1" y="129.0" width="140.0" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <path class="node-icon" aria-hidden="true" transform="translate(850.1 145.0) scale(0.75)" d="M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0 M2 12h20 M12 2q-9 10 0 20 9-10 0-20" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-  <text x="920.1" y="154.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">CDN</text>
+  <rect x="890.3" y="110.0" width="140.0" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
+  <path class="node-icon" aria-hidden="true" transform="translate(902.3 126.0) scale(0.75)" d="M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0 M2 12h20 M12 2q-9 10 0 20 9-10 0-20" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="972.3" y="135.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">CDN</text>
   </g>
   <g class="node" data-id="User">
-  <rect x="1013.6" y="129.0" width="140.0" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <path class="node-icon" aria-hidden="true" transform="translate(1025.6 145.0) scale(0.75)" d="M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0 M4 21v-2a8 6 0 0 1 16 0v2Z" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-  <text x="1095.6" y="154.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">User</text>
+  <rect x="1065.8" y="110.0" width="140.0" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
+  <path class="node-icon" aria-hidden="true" transform="translate(1077.8 126.0) scale(0.75)" d="M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0 M4 21v-2a8 6 0 0 1 16 0v2Z" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="1147.8" y="135.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">User</text>
   </g>
 </svg>
