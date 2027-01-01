@@ -1,0 +1,7 @@
+graph TD
+  A[Client] --> B{Payload valid?}
+  B -->|Yes| C[Queue job]
+  B -->|No| D[Show error]
+  C --> E[AWS Lambda]
+  E --> F[Postgres]
+  F --> G([Done])

@@ -1,13 +1,8 @@
-<table>
-  <tr>
-    <td width="50%">
-        <video src="https://github.com/user-attachments/assets/de5222bb-9b65-43cf-a35b-5613d06343e8"></video>
-    </td>
-    <td width="50%">
-        <video src="https://github.com/user-attachments/assets/20f7c60a-0369-41d7-bb36-af8b347bc889"></video>
-    </td>
-  </tr>
-</table>
+# oxdraw
+
+![Adding nodes, changing their shapes, and dragging them around the Oxdraw canvas](docs/editor-demo.gif)
+
+[Try the editor](https://rohanadwankar.github.io/oxdraw/)
 
 ## Overview
 
@@ -42,6 +37,8 @@ oxdraw --input flow.mmd
 ```bash
 oxdraw --input flow.mmd --edit
 ```
+
+For flowcharts, the editor matches node colors to the light or dark theme. Turn on **Properties → Pastel nodes** to restore the original colors. The editor remembers this preference in your browser. Switching palettes leaves your Mermaid source and custom node colors intact.
 
 ### Sharing
 
@@ -109,6 +106,12 @@ oxdraw --input docs/architecture.md
 ```
 
 ## Features
+
+### Automatic node icons
+
+Rectangles and stadiums get a small line icon when their label contains a recognized engineering term and there is room beside the text. For example, `Client` gets a monitor, `Postgres` a database, and `Show error` a warning triangle. Explicit images take priority.
+
+Matching is local and case-insensitive. Punctuation separates words, so `API-Gateway` matches `API Gateway`. Longer phrases win, then the first matching group in [the icon list](src/icons.rs). These are best-effort hints. They leave the Mermaid source and layout unchanged.
 
 ### CLI Flags
 
