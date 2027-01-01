@@ -5161,8 +5161,7 @@ fn parse_gantt_diagram(lines: Vec<String>, original_source: &str) -> Result<Diag
     let mut pending_after: Vec<(String, String)> = Vec::new();
     let mut pending_until: Vec<(String, String)> = Vec::new();
     let mut previous_task_id: Option<String> = None;
-    let mut previous_task_end: f64 = 0.0;
-    let mut first_task = true;
+    let mut timings = Vec::new();
     let mut generated_task_counter = 0_usize;
     let mut in_frontmatter = false;
     let mut title: Option<String> = None;
@@ -5191,7 +5190,10 @@ fn parse_gantt_diagram(lines: Vec<String>, original_source: &str) -> Result<Diag
             continue;
         }
 
-        if let Some(section_label) = line.strip_prefix("section") {
+        if let Some(section_label) = line
+            .strip_prefix("section")
+            .filter(|s| s.starts_with(char::is_whitespace))
+        {
             let label = section_label.trim();
             if !label.is_empty() {
                 let base_id = normalize_subgraph_id(label);
@@ -5325,55 +5327,16 @@ fn parse_gantt_diagram(lines: Vec<String>, original_source: &str) -> Result<Diag
         }
         logical_id_to_node.insert(node_id.clone(), node_id.clone());
 
-        let mut start_day = if first_task { 0.0 } else { previous_task_end };
-        let mut end_day = start_day + 1.0;
-
-        if !metadata_tokens.is_empty() {
-            let descriptors = &metadata_tokens[idx..];
-            let (task_logical_id, start_expr, end_expr) =
-                parse_gantt_timing_descriptors(descriptors);
-
-            if let Some(task_id) = task_logical_id {
-                logical_id_to_node.insert(task_id, node_id.clone());
-            }
-
-            if let Some(expr) = start_expr {
-                if let Some(day) = resolve_gantt_start_expr(
-                    &expr,
-                    &date_format,
-                    previous_task_end,
-                    &gantt_end_by_id,
-                ) {
-                    start_day = day;
-                }
-            }
-
-            if let Some(expr) = end_expr {
-                if let Some(day) =
-                    resolve_gantt_end_expr(&expr, &date_format, start_day, &gantt_start_by_id)
-                {
-                    end_day = day;
-                }
-            } else {
-                end_day = start_day + 1.0;
-            }
-        }
-
-        if end_day <= start_day {
-            end_day = start_day + 0.2;
-        }
-
+        let (_, start, end) = parse_gantt_timing_descriptors(descriptors);
+        timings.push((start, end));
         gantt_tasks.push(GanttTask {
             id: node_id.clone(),
             label: task_title.to_string(),
             section_index: current_section.unwrap_or(0),
-            start_day,
-            end_day,
+            start_day: 0.,
+            end_day: 0.,
             milestone: saw_milestone,
         });
-
-        gantt_start_by_id.insert(node_id.clone(), start_day);
-        gantt_end_by_id.insert(node_id.clone(), end_day);
 
         if !after_refs.is_empty() {
             for dep in after_refs {
@@ -5397,9 +5360,52 @@ fn parse_gantt_diagram(lines: Vec<String>, original_source: &str) -> Result<Diag
             }
         }
 
-        previous_task_end = end_day;
         previous_task_id = Some(node_id);
-        first_task = false;
+    }
+
+    // Resolve starts independently: "until" needs the target's start even if
+    // its finish is still pending. Each pass must resolve at least one endpoint.
+    while gantt_end_by_id.len() < gantt_tasks.len() {
+        let before = gantt_start_by_id.len() + gantt_end_by_id.len();
+        for (i, task) in gantt_tasks.iter_mut().enumerate() {
+            if gantt_end_by_id.contains_key(&task.id) {
+                continue;
+            }
+            let (start, end) = &timings[i];
+            let start_day = match start {
+                Some(expr) => resolve_gantt_start_expr(expr, &date_format, &gantt_end_by_id),
+                None if i == 0 => Some(0.),
+                None => gantt_end_by_id.get(&order[i - 1]).copied(),
+            };
+            let Some(start_day) = start_day else { continue };
+            task.start_day = start_day;
+            gantt_start_by_id.insert(task.id.clone(), start_day);
+            let end_day = match end.as_deref() {
+                None => Some(start_day + 1.),
+                Some("0") if task.milestone => Some(start_day),
+                Some(expr) => {
+                    resolve_gantt_end_expr(expr, &date_format, start_day, &gantt_start_by_id)
+                }
+            };
+            if let Some(day) = end_day {
+                task.end_day = if day <= start_day {
+                    start_day + 0.2
+                } else {
+                    day
+                };
+                gantt_end_by_id.insert(task.id.clone(), task.end_day);
+            }
+        }
+        if before == gantt_start_by_id.len() + gantt_end_by_id.len() {
+            let task = gantt_tasks
+                .iter()
+                .find(|t| !gantt_end_by_id.contains_key(&t.id))
+                .unwrap();
+            bail!(
+                "invalid date, missing reference or cyclic dependency for task '{}'",
+                task.id
+            );
+        }
     }
 
     for (dependency_id, target_node_id) in pending_after {
@@ -5469,20 +5475,20 @@ fn parse_gantt_timing_descriptors(
 fn resolve_gantt_start_expr(
     expr: &str,
     date_format: &str,
-    fallback: f64,
     known_ends: &HashMap<String, f64>,
 ) -> Option<f64> {
     if let Some(rest) = strip_prefix_case_insensitive(expr.trim(), "after") {
         let mut latest: Option<f64> = None;
         for dep in rest.split_whitespace() {
-            if let Some(end) = known_ends.get(dep) {
+            {
+                let end = known_ends.get(dep)?;
                 latest = Some(match latest {
                     Some(current) => current.max(*end),
                     None => *end,
                 });
             }
         }
-        return latest.or(Some(fallback));
+        return latest;
     }
 
     parse_gantt_datetime(expr, date_format)
@@ -5499,7 +5505,8 @@ fn resolve_gantt_end_expr(
     if let Some(rest) = strip_prefix_case_insensitive(trimmed, "until") {
         let mut earliest: Option<f64> = None;
         for dep in rest.split_whitespace() {
-            if let Some(start) = known_starts.get(dep) {
+            {
+                let start = known_starts.get(dep)?;
                 earliest = Some(match earliest {
                     Some(current) => current.min(*start),
                     None => *start,
@@ -5530,11 +5537,11 @@ fn parse_gantt_datetime(value: &str, date_format: &str) -> Option<f64> {
         return parse_hh_mm_ss(trimmed);
     }
 
-    if date_format.eq_ignore_ascii_case("x") {
+    if date_format == "x" {
         return trimmed.parse::<f64>().ok().map(|ms| ms / 86_400_000.0);
     }
 
-    if date_format.eq_ignore_ascii_case("X") {
+    if date_format == "X" {
         return trimmed.parse::<f64>().ok().map(|s| s / 86_400.0);
     }
 
@@ -5554,7 +5561,11 @@ fn parse_yyyy_mm_dd(value: &str) -> Option<f64> {
     let year = parts.next()?.parse::<i32>().ok()?;
     let month = parts.next()?.parse::<u32>().ok()?;
     let day = parts.next()?.parse::<u32>().ok()?;
-    Some(days_from_civil(year, month, day) as f64)
+    if parts.next().is_some() || !(1..=12).contains(&month) || !(1..=31).contains(&day) {
+        return None;
+    }
+    let days = days_from_civil(year, month, day);
+    (civil_from_days(days) == (year, month, day)).then_some(days as f64)
 }
 
 fn parse_hh_mm_ss(value: &str) -> Option<f64> {
@@ -5605,9 +5616,18 @@ pub(crate) fn format_gantt_day(day: f64, date_format: &str) -> String {
         let seconds = (day.fract() * 86_400.0).round().max(0.0) as i64;
         let h = (seconds / 3600) % 24;
         let m = (seconds / 60) % 60;
-        return format!("{h:02}:{m:02}");
+        return format!("{h:02}:{m:02}:{:02}", seconds % 60);
     }
 
+    if date_format == "x" {
+        return (day * 86_400_000.).round().to_string();
+    }
+    if date_format == "X" || date_format.eq_ignore_ascii_case("ss") {
+        return format!("{:.6}", day * 86400.)
+            .trim_end_matches('0')
+            .trim_end_matches('.')
+            .to_string();
+    }
     format!("{day:.2}")
 }
 
@@ -6725,4 +6745,41 @@ graph TD
         );
         assert_eq!(diagram.nodes["B"].label, "Validate");
     }
+}
+
+#[test]
+fn gantt_forward_references_and_directive_boundaries() {
+    let d=Diagram::parse("gantt\nsectional review :r, after build, until ship\nBuild :build, 2026-01-01, 1d\nShip :ship, 2026-01-09, 1d").unwrap();
+    let DiagramKind::Gantt(g) = d.kind else {
+        panic!()
+    };
+    assert_eq!(g.tasks[0].start_day, g.tasks[1].end_day);
+    assert_eq!(g.tasks[0].end_day - g.tasks[0].start_day, 7.);
+    for bad in [
+        "A :2026-02-30, 1d",
+        "A :after missing, 1d",
+        "A :a, after b, 1d\nB :b, after a, 1d",
+    ] {
+        assert!(Diagram::parse(&format!("gantt\n{bad}")).is_err());
+    }
+}
+
+#[test]
+fn gantt_dates_round_trip() {
+    for (fmt, text) in [
+        ("HH:mm:ss", "09:15:42"),
+        ("ss", "30"),
+        ("X", "1704067200"),
+        ("x", "1704067200000"),
+        ("YYYY-MM-DD", "2024-02-29"),
+    ] {
+        assert_eq!(
+            format_gantt_day(parse_gantt_datetime(text, fmt).unwrap(), fmt),
+            text
+        );
+    }
+    assert_eq!(
+        parse_gantt_datetime("1704067200", "X"),
+        parse_yyyy_mm_dd("2024-01-01")
+    );
 }
