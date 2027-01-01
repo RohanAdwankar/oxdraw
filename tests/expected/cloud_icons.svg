@@ -32,34 +32,42 @@
   </g>
   <g class="node" data-id="A">
   <rect x="80.0" y="240.0" width="140.0" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <text x="150.0" y="265.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Web client</text>
+  <path class="node-icon" aria-hidden="true" transform="translate(92.0 256.0) scale(0.75)" d="M2 3h20v14H2Z M12 17v4m-5 0h10" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="162.0" y="265.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Web client</text>
   </g>
   <g class="node" data-id="B">
   <rect x="240.0" y="240.0" width="141.4" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <text x="310.7" y="265.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">API Gateway</text>
+  <path class="node-icon" aria-hidden="true" transform="translate(252.0 256.0) scale(0.75)" d="M3 12h6Q12 12 12 9V8Q12 5 15 5H22l-3-3m3 3-3 3 M9 12q3 0 3 3v1q0 3 3 3h7l-3-3m3 3-3 3" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="322.7" y="265.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">API Gateway</text>
   </g>
   <g class="node" data-id="C">
   <rect x="401.4" y="80.0" width="171.0" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <text x="486.9" y="105.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Azure Functions</text>
+  <path class="node-icon" aria-hidden="true" transform="translate(413.4 96.0) scale(0.75)" d="M14 2 3 14h8l-1 8 11-12h-8Z" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="498.9" y="105.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Azure Functions</text>
   </g>
   <g class="node" data-id="D">
   <rect x="592.4" y="80.0" width="193.2" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <text x="689.0" y="105.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Azure Blob Storage</text>
+  <path class="node-icon" aria-hidden="true" transform="translate(604.4 96.0) scale(0.75)" d="M3 5a9 3 0 1 0 18 0 9 3 0 1 0-18 0l3 15q6 4 12 0l3-15" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="701.0" y="105.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Azure Blob Storage</text>
   </g>
   <g class="node" data-id="E">
   <rect x="416.9" y="240.0" width="140.0" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <text x="486.9" y="265.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Cloud Run</text>
+  <path class="node-icon" aria-hidden="true" transform="translate(428.9 256.0) scale(0.75)" d="M2 7l10-5 10 5v10l-10 5-10-5Z M2 7l10 5 10-5 M12 12v10" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="498.9" y="265.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Cloud Run</text>
   </g>
   <g class="node" data-id="F">
   <rect x="619.0" y="240.0" width="140.0" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <text x="689.0" y="265.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">BigQuery</text>
+  <path class="node-icon" aria-hidden="true" transform="translate(631.0 256.0) scale(0.75)" d="M3 6a9 3 0 1 0 18 0 9 3 0 1 0-18 0v12a9 3 0 0 0 18 0V6 M3 12a9 3 0 0 0 18 0" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="701.0" y="265.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">BigQuery</text>
   </g>
   <g class="node" data-id="G">
   <rect x="416.9" y="400.0" width="140.0" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <text x="486.9" y="425.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Amazon SQS</text>
+  <path class="node-icon" aria-hidden="true" transform="translate(428.9 416.0) scale(0.75)" d="M2 4h20v6H2Z M2 14h20v6H2Z M6 7h1m-1 10h1" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="498.9" y="425.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Amazon SQS</text>
   </g>
   <g class="node" data-id="H">
   <rect x="603.5" y="400.0" width="171.0" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <text x="689.0" y="425.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Process payload</text>
+  <path class="node-icon" aria-hidden="true" transform="translate(615.5 416.0) scale(0.75)" d="M14 2 3 14h8l-1 8 11-12h-8Z" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="701.0" y="425.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Process payload</text>
   </g>
 </svg>

@@ -60,7 +60,8 @@
   </g>
   <g class="node" data-id="Start">
   <rect x="80.0" y="213.1" width="163.6" height="50.0" rx="30" ry="30" fill="#c4f1f9" stroke="#2d3748" stroke-width="2" />
-  <text x="161.8" y="238.1" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Deploy Release</text>
+  <path class="node-icon" aria-hidden="true" transform="translate(92.0 229.1) scale(0.75)" d="M4 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0 M6 7v10 M4 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0 M6 15q12 0 12-8 M16 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="173.8" y="238.1" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Deploy Release</text>
   </g>
   <g class="node" data-id="Check">
   <polygon points="363.9,293.0 464.2,318.0 363.9,343.0 263.6,318.0" fill="#fbcfe8" stroke="#2d3748" stroke-width="2" />
@@ -68,7 +69,8 @@
   </g>
   <g class="node" data-id="Rollback">
   <rect x="491.6" y="213.1" width="178.4" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <text x="580.8" y="238.1" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Trigger Rollback</text>
+  <path class="node-icon" aria-hidden="true" transform="translate(503.6 229.1) scale(0.75)" d="M14 2 3 14h8l-1 8 11-12h-8Z" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="592.8" y="238.1" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Trigger Rollback</text>
   </g>
   <g class="node" data-id="Notify">
   <rect x="723.3" y="213.1" width="141.4" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
@@ -76,7 +78,8 @@
   </g>
   <g class="node" data-id="Monitor">
   <rect x="484.2" y="373.0" width="193.2" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <text x="580.8" y="398.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Continuous Monitor</text>
+  <path class="node-icon" aria-hidden="true" transform="translate(496.2 389.0) scale(0.75)" d="M2 12h5l3-9 4 18 3-9h5" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="592.8" y="398.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Continuous Monitor</text>
   </g>
   <g class="node" data-id="Incident">
   <polygon points="794.0,373.0 890.6,398.0 794.0,423.0 697.4,398.0" fill="#fbcfe8" stroke="#2d3748" stroke-width="2" />
@@ -96,6 +99,7 @@
   </g>
   <g class="node" data-id="DeployHotfix">
   <rect x="1270.4" y="373.0" width="156.2" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <text x="1348.5" y="398.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Deploy Hotfix</text>
+  <path class="node-icon" aria-hidden="true" transform="translate(1282.4 389.0) scale(0.75)" d="M4 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0 M6 7v10 M4 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0 M6 15q12 0 12-8 M16 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="1360.5" y="398.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Deploy Hotfix</text>
   </g>
 </svg>
