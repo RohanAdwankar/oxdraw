@@ -1,8 +1,8 @@
 # oxdraw
 
-[![Watch the Oxdraw editor demo](docs/editor-preview.png)](docs/editor-demo.mp4)
+![Adding nodes, changing their shapes, and dragging them around the Oxdraw canvas](docs/editor-demo.gif)
 
-[Watch how to add, reshape, and drag nodes (MP4)](docs/editor-demo.mp4) · [Try the editor](https://rohanadwankar.github.io/oxdraw/)
+[Try the editor](https://rohanadwankar.github.io/oxdraw/)
 
 ## Overview
 
