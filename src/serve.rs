@@ -1181,7 +1181,8 @@ fn rewrite_gantt_task_lines(
 
         let indent_len = original.len().saturating_sub(original.trim_start().len());
         let indent = &original[..indent_len];
-        let mut rebuilt = format!("{indent}{}: {}", title_part.trim_end(), new_meta.join(", "));
+        let spacing = &metadata_part[..metadata_part.len() - metadata_part.trim_start().len()];
+        let mut rebuilt = format!("{indent}{title_part}:{spacing}{}", new_meta.join(", "));
         if had_semicolon {
             rebuilt.push(';');
         }
