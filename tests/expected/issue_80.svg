@@ -99,7 +99,8 @@
   </g>
   <g class="node" data-id="V">
   <rect x="521.7" y="1090.0" width="215.4" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <text x="629.4" y="1115.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Host-side virtual NIC</text>
+  <path class="node-icon" aria-hidden="true" transform="translate(533.7 1106.0) scale(0.75)" d="M5 2h14v20H5Z M8 6h8M8 10h8M8 18h1" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="641.4" y="1115.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Host-side virtual NIC</text>
   </g>
   <g class="node" data-id="L">
   <rect x="484.7" y="1250.0" width="289.4" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
