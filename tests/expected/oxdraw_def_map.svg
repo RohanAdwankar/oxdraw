@@ -26,45 +26,45 @@
     <text x="1887.9" y="656.0" fill="#2d3748" font-size="14" font-weight="600" text-anchor="start" dominant-baseline="hanging">Render Diagram</text>
   </g>
   <g class="edge" data-id="A --&gt; B">
-  <line x1="782.9" y1="130.0" x2="782.9" y2="239.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  <line x1="782.9" y1="130.0" x2="782.9" y2="220.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   </g>
   <g class="edge" data-id="B --&gt; C">
-  <polyline points="738.4,275.8 354.0,369.0 354.0,399.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  <polyline points="716.7,281.1 354.0,369.0 354.0,399.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="334.9" y="355.0" width="38.2" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
     <text x="354.0" y="369.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">Yes</text>
   </g>
   </g>
   <g class="edge" data-id="B --&gt; D">
-  <polyline points="827.3,275.8 1211.7,369.0 1211.7,399.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  <polyline points="810.0,297.6 824.1,314.6 986.1,375.0 1148.1,435.4 1152.3,434.7" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
-    <rect x="1193.7" y="355.0" width="36.0" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
-    <text x="1211.7" y="369.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">No</text>
+    <rect x="968.1" y="361.0" width="36.0" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
+    <text x="986.1" y="375.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">No</text>
   </g>
   </g>
   <g class="edge" data-id="D --&gt; E">
-  <polyline points="1186.2,440.9 1044.9,529.0 1044.9,559.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  <polyline points="1175.5,447.6 1044.9,529.0 1044.9,559.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="1025.8" y="515.0" width="38.2" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
     <text x="1044.9" y="529.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">Yes</text>
   </g>
   </g>
   <g class="edge" data-id="D --&gt; F">
-  <polyline points="1237.2,440.9 1378.6,529.0 1378.6,559.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  <polyline points="1222.8,462.5 1230.0,486.9 1273.0,528.1 1316.0,569.3 1327.5,572.2" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
-    <rect x="1360.6" y="515.0" width="36.0" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
-    <text x="1378.6" y="529.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">No</text>
+    <rect x="1255.0" y="514.1" width="36.0" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
+    <text x="1273.0" y="528.1" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">No</text>
   </g>
   </g>
   <g class="edge" data-id="F --&gt; G">
-  <polyline points="1359.1,603.0 1359.1,796.0 1070.8,796.0 1070.8,997.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  <polyline points="1350.2,611.2 1350.2,796.0 1070.8,796.0 1070.8,997.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
-    <rect x="1340.0" y="782.0" width="38.2" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
-    <text x="1359.1" y="796.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">Yes</text>
+    <rect x="1331.1" y="782.0" width="38.2" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
+    <text x="1350.2" y="796.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">Yes</text>
   </g>
   </g>
   <g class="edge" data-id="F --&gt; H">
-  <polyline points="1414.5,597.2 1686.3,689.0 1686.3,719.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  <polyline points="1424.1,600.4 1686.3,689.0 1686.3,719.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="1668.3" y="675.0" width="36.0" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
     <text x="1686.3" y="689.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">No</text>
@@ -140,7 +140,7 @@
   <text x="782.9" y="105.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">cli::run_render_or_edit</text>
   </g>
   <g class="node" data-id="B">
-  <polygon points="782.9,240.0 861.0,265.0 782.9,290.0 704.8,265.0" fill="#fbcfe8" stroke="#2d3748" stroke-width="2" />
+  <polygon points="782.9,221.0 887.1,265.0 782.9,309.0 678.7,265.0" fill="#fbcfe8" stroke="#2d3748" stroke-width="2" />
   <text x="782.9" y="265.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">cli.code_map?</text>
   </g>
   <g class="node" data-id="C">
@@ -148,7 +148,7 @@
   <text x="354.0" y="425.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">cli::run_code_map</text>
   </g>
   <g class="node" data-id="D">
-  <polygon points="1211.7,400.0 1281.7,425.0 1211.7,450.0 1141.7,425.0" fill="#fbcfe8" stroke="#2d3748" stroke-width="2" />
+  <polygon points="1211.7,381.0 1286.3,425.0 1211.7,469.0 1137.1,425.0" fill="#fbcfe8" stroke="#2d3748" stroke-width="2" />
   <text x="1211.7" y="425.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">cli.edit?</text>
   </g>
   <g class="node" data-id="E">
@@ -156,7 +156,7 @@
   <text x="1044.9" y="585.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">cli::run_edit</text>
   </g>
   <g class="node" data-id="F">
-  <polygon points="1378.6,560.0 1448.6,585.0 1378.6,610.0 1308.6,585.0" fill="#fbcfe8" stroke="#2d3748" stroke-width="2" />
+  <polygon points="1378.6,541.0 1448.6,585.0 1378.6,629.0 1308.6,585.0" fill="#fbcfe8" stroke="#2d3748" stroke-width="2" />
   <text x="1378.6" y="585.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">cli.new?</text>
   </g>
   <g class="node" data-id="G">
@@ -181,7 +181,8 @@
   </g>
   <g class="node" data-id="L">
   <rect x="257.4" y="1040.0" width="193.2" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <text x="354.0" y="1065.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Parse LLM Response</text>
+  <path class="node-icon" aria-hidden="true" transform="translate(269.4 1056.0) scale(0.75)" d="M2 7h20l-4-4m4 4-4 4 M22 17H2l4 4m-4-4 4-4" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="366.0" y="1065.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Parse LLM Response</text>
   </g>
   <g class="node" data-id="M">
   <rect x="153.8" y="1200.0" width="400.4" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
@@ -193,7 +194,8 @@
   </g>
   <g class="node" data-id="O">
   <rect x="746.2" y="720.0" width="163.6" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <text x="828.0" y="745.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">locate_ui_dist</text>
+  <path class="node-icon" aria-hidden="true" transform="translate(758.2 736.0) scale(0.75)" d="M2 3h20v14H2Z M12 17v4m-5 0h10" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="840.0" y="745.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">locate_ui_dist</text>
   </g>
   <g class="node" data-id="P">
   <rect x="929.8" y="720.0" width="230.2" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
