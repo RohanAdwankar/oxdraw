@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1400" height="228" viewBox="0 0 1400 228" font-family="Inter, system-ui, sans-serif">
+  <rect width="100%" height="100%" fill="white" />
+  <rect x="0" y="68.0" width="1400.0" height="80.0" fill="#eff6ff" />
+  <text x="16" y="108.0" fill="#1f2937" font-size="14" font-weight="600" dominant-baseline="middle">al review :review, 2026-01-03, 2d</text>
+  <rect x="160.0" y="68.0" width="1200.0" height="40.0" fill="#eff6ff" />
+  <rect x="160.0" y="108.0" width="1200.0" height="40.0" fill="#dbeafe" />
+  <line x1="160.0" y1="54.0" x2="160.0" y2="148.0" stroke="#cbd5e1" stroke-width="1" />
+  <text x="160.0" y="180.0" fill="#64748b" font-size="16" text-anchor="middle">2026-01-01</text>
+  <line x1="310.0" y1="54.0" x2="310.0" y2="148.0" stroke="#cbd5e1" stroke-width="1" />
+  <text x="310.0" y="180.0" fill="#64748b" font-size="16" text-anchor="middle">2026-01-02</text>
+  <line x1="460.0" y1="54.0" x2="460.0" y2="148.0" stroke="#cbd5e1" stroke-width="1" />
+  <text x="460.0" y="180.0" fill="#64748b" font-size="16" text-anchor="middle">2026-01-02</text>
+  <line x1="610.0" y1="54.0" x2="610.0" y2="148.0" stroke="#cbd5e1" stroke-width="1" />
+  <text x="610.0" y="180.0" fill="#64748b" font-size="16" text-anchor="middle">2026-01-03</text>
+  <line x1="760.0" y1="54.0" x2="760.0" y2="148.0" stroke="#cbd5e1" stroke-width="1" />
+  <text x="760.0" y="180.0" fill="#64748b" font-size="16" text-anchor="middle">2026-01-04</text>
+  <line x1="910.0" y1="54.0" x2="910.0" y2="148.0" stroke="#cbd5e1" stroke-width="1" />
+  <text x="910.0" y="180.0" fill="#64748b" font-size="16" text-anchor="middle">2026-01-04</text>
+  <line x1="1060.0" y1="54.0" x2="1060.0" y2="148.0" stroke="#cbd5e1" stroke-width="1" />
+  <text x="1060.0" y="180.0" fill="#64748b" font-size="16" text-anchor="middle">2026-01-05</text>
+  <line x1="1210.0" y1="54.0" x2="1210.0" y2="148.0" stroke="#cbd5e1" stroke-width="1" />
+  <text x="1210.0" y="180.0" fill="#64748b" font-size="16" text-anchor="middle">2026-01-05</text>
+  <line x1="1360.0" y1="54.0" x2="1360.0" y2="148.0" stroke="#cbd5e1" stroke-width="1" />
+  <text x="1360.0" y="180.0" fill="#64748b" font-size="16" text-anchor="middle">2026-01-06</text>
+  <g class="gantt-task" data-task-id="draft">
+    <rect class="gantt-handle" data-drag-kind="move" x="160.0" y="78.0" width="480.0" height="20.0" rx="4" ry="4" fill="#2563eb" stroke="#ffffff" stroke-width="2" />
+    <text x="400.0" y="88.0" fill="#ffffff" font-size="13" text-anchor="middle" dominant-baseline="middle">Draft</text>
+    <rect class="gantt-handle" data-drag-kind="resize-start" x="156.0" y="76.0" width="8" height="24.0" fill="transparent" />
+    <rect class="gantt-handle" data-drag-kind="resize-end" x="636.0" y="76.0" width="8" height="24.0" fill="transparent" />
+  </g>
+  <g class="gantt-task" data-task-id="publish">
+    <rect class="gantt-handle" data-drag-kind="move" x="1120.0" y="118.0" width="240.0" height="20.0" rx="4" ry="4" fill="#2563eb" stroke="#ffffff" stroke-width="2" />
+    <text x="1240.0" y="128.0" fill="#ffffff" font-size="13" text-anchor="middle" dominant-baseline="middle">Publish</text>
+    <rect class="gantt-handle" data-drag-kind="resize-start" x="1116.0" y="116.0" width="8" height="24.0" fill="transparent" />
+    <rect class="gantt-handle" data-drag-kind="resize-end" x="1356.0" y="116.0" width="8" height="24.0" fill="transparent" />
+  </g>
+</svg>
