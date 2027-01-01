@@ -145,8 +145,12 @@ impl Diagram {
             }
 
             if trimmed.starts_with("%%") {
-                if let Some((node_id, image)) = parse_image_comment(trimmed)? {
-                    image_comments.insert(node_id, image);
+                match parse_image_comment(trimmed) {
+                    Ok(Some((node_id, image))) => {
+                        image_comments.insert(node_id, image);
+                    }
+                    Ok(None) => {}
+                    Err(err) => eprintln!("Ignoring invalid node image: {err}"),
                 }
                 continue;
             }
@@ -265,7 +269,8 @@ impl Diagram {
 
         for (node_id, image) in image_comments {
             let Some(node) = nodes.get_mut(&node_id) else {
-                bail!("image comment references unknown node '{node_id}'");
+                eprintln!("Ignoring image for unknown node {node_id}");
+                continue;
             };
             apply_image_to_node(node, image);
         }

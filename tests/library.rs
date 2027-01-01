@@ -69,3 +69,31 @@ fn diagram_parses_image_comments() -> Result<()> {
 
     Ok(())
 }
+
+#[test]
+fn malformed_image_keeps_the_graph() {
+    let graph =
+        oxdraw::Diagram::parse("graph TD\nA --> B\n%% OXDRAW IMAGE A image/png !!!").unwrap();
+    assert_eq!(graph.edges.len(), 1);
+    assert!(graph.nodes["A"].image.is_none());
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn stdin_honors_embedded_layout() {
+    let source = "graph TD\nA --> B\n%% OXDRAW LAYOUT START\n%% {\"nodes\":{\"A\":{\"x\":300,\"y\":100}}}\n%% OXDRAW LAYOUT END\n";
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("diagram.mmd");
+    std::fs::write(&file, source).unwrap();
+    let render = |input: &str| {
+        let output = dir.path().join("output.svg");
+        assert_cmd::cargo::cargo_bin_cmd!("oxdraw")
+            .args(["--input", input, "--output"])
+            .arg(&output)
+            .write_stdin(source)
+            .assert()
+            .success();
+        std::fs::read_to_string(output).unwrap()
+    };
+    assert_eq!(render("-"), render(file.to_str().unwrap()));
+}
