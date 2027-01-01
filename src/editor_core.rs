@@ -258,6 +258,18 @@ struct GanttTaskDragState {
     moved: bool,
 }
 
+#[test]
+fn deleting_one_parallel_edge_keeps_the_other_route() {
+    let mut editor=EditorCore::from_source("graph TD\nA -->|yes| B\nA -->|no| B\n%% OXDRAW LAYOUT START\n%% {\"edges\":{\"A --> B\":{\"points\":[{\"x\":1,\"y\":2}]}}}\n%% OXDRAW LAYOUT END","white").unwrap();
+    let edges = editor.view_model().unwrap().edges;
+    assert_ne!(edges[0].id, edges[1].id);
+    assert!(editor.delete_edge(&edges[0].id).unwrap());
+    let remaining = editor.view_model().unwrap().edges;
+    assert_eq!(remaining.len(), 1);
+    assert_eq!(remaining[0].id, edges[1].id);
+    assert!(editor.overrides.edges.contains_key(&remaining[0].id));
+}
+
 impl EditorCore {
     pub fn from_source(source: &str, background: impl Into<String>) -> Result<Self> {
         let (definition, overrides) = split_source_and_overrides(source)?;
@@ -1443,16 +1455,4 @@ mod wasm {
     fn to_js_error<E: std::fmt::Display>(err: E) -> JsValue {
         JsValue::from_str(&err.to_string())
     }
-}
-
-#[test]
-fn deleting_one_parallel_edge_keeps_the_other_route() {
-    let mut editor=EditorCore::from_source("graph TD\nA -->|yes| B\nA -->|no| B\n%% OXDRAW LAYOUT START\n%% {\"edges\":{\"A --> B\":{\"points\":[{\"x\":1,\"y\":2}]}}}\n%% OXDRAW LAYOUT END","white").unwrap();
-    let edges = editor.view_model().unwrap().edges;
-    assert_ne!(edges[0].id, edges[1].id);
-    assert!(editor.delete_edge(&edges[0].id).unwrap());
-    let remaining = editor.view_model().unwrap().edges;
-    assert_eq!(remaining.len(), 1);
-    assert_eq!(remaining[0].id, edges[1].id);
-    assert!(editor.overrides.edges.contains_key(&remaining[0].id));
 }
