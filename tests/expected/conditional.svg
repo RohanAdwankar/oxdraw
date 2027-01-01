@@ -27,7 +27,7 @@
   <g class="edge" data-id="E --&gt; F">
   <line x1="325.4" y1="995.0" x2="325.4" y2="1108.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   </g>
-  <g class="edge" data-id="F --&gt; G">
+  <g class="edge" data-id="F --&gt; G |Yes|">
   <polyline points="325.4,1159.0 325.4,1240.6 325.4,1272.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="306.3" y="1226.6" width="38.2" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
@@ -37,7 +37,7 @@
   <g class="edge" data-id="G --&gt; H">
   <line x1="325.4" y1="1323.0" x2="325.4" y2="1436.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   </g>
-  <g class="edge" data-id="F --&gt; I">
+  <g class="edge" data-id="F --&gt; I |No|">
   <polyline points="255.4,1134.0 229.4,1134.0 229.4,1453.8 229.4,1411.0 325.4,1411.0 229.4,1411.0 229.4,1626.0 250.0,1626.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="211.4" y="1397.0" width="36.0" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
@@ -56,7 +56,7 @@
   <g class="edge" data-id="K --&gt; L">
   <line x1="325.4" y1="1979.0" x2="325.4" y2="2092.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   </g>
-  <g class="edge" data-id="L --&gt; M">
+  <g class="edge" data-id="L --&gt; M |收到反馈|">
   <polyline points="310.6,2137.7 245.4,2224.6 245.4,2256.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="222.6" y="2210.6" width="45.6" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
@@ -66,7 +66,7 @@
   <g class="edge" data-id="M --&gt; J">
   <polyline points="174.7,2282.0 80.0,2282.0 80.0,1790.0 254.4,1790.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   </g>
-  <g class="edge" data-id="L --&gt; End">
+  <g class="edge" data-id="L --&gt; End |无反馈|">
   <polyline points="340.3,2137.7 406.1,2224.6 406.1,2282.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="387.0" y="2210.6" width="38.2" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />

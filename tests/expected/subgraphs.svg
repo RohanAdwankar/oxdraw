@@ -26,21 +26,21 @@
   <g class="edge" data-id="Renderer --&gt; Storage">
   <line x1="626.4" y1="234.0" x2="645.4" y2="234.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   </g>
-  <g class="edge" data-id="Renderer --&gt; Retry">
+  <g class="edge" data-id="Renderer --&gt; Retry |failure|">
   <line x1="551.7" y1="259.0" x2="711.8" y2="535.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="597.8" y="373.0" width="67.8" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
     <text x="631.7" y="387.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">failure</text>
   </g>
   </g>
-  <g class="edge" data-id="Retry --&gt; Alert">
+  <g class="edge" data-id="Retry --&gt; Alert |exhausted|">
   <polyline points="749.1,574.1 790.4,603.0 816.3,603.0 842.2,603.0 871.5,582.6" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="775.0" y="589.0" width="82.6" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
     <text x="816.3" y="603.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">exhausted</text>
   </g>
   </g>
-  <g class="edge" data-id="Retry --&gt; Queue">
+  <g class="edge" data-id="Retry --&gt; Queue |available|">
   <polyline points="724.5,582.0 724.5,636.0 541.2,636.0 358.0,636.0 358.0,305.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="500.0" y="622.0" width="82.6" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />

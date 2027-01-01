@@ -12,7 +12,7 @@
   <g class="edge" data-id="A --&gt; B">
   <line x1="357.0" y1="130.0" x2="357.0" y2="239.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   </g>
-  <g class="edge" data-id="B --&gt; C">
+  <g class="edge" data-id="B --&gt; C |Yes|">
   <polyline points="340.8,286.1 277.0,369.0 277.0,399.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="257.9" y="355.0" width="38.2" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
@@ -28,7 +28,7 @@
   <g class="edge" data-id="E --&gt; F">
   <line x1="254.1" y1="770.0" x2="254.1" y2="879.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   </g>
-  <g class="edge" data-id="F --&gt; G">
+  <g class="edge" data-id="F --&gt; G |Valid|">
   <polyline points="273.9,925.1 357.0,1009.0 357.0,1039.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="330.5" y="995.0" width="53.0" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
@@ -38,21 +38,21 @@
   <g class="edge" data-id="G --&gt; H">
   <line x1="357.0" y1="1090.0" x2="357.0" y2="1199.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   </g>
-  <g class="edge" data-id="F --&gt; D">
+  <g class="edge" data-id="F --&gt; D |Invalid|">
   <polyline points="153.8,905.0 113.9,905.0 113.9,745.0 113.9,585.0 178.7,585.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="80.0" y="731.0" width="67.8" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
     <text x="113.9" y="745.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">Invalid</text>
   </g>
   </g>
-  <g class="edge" data-id="B --&gt; I">
+  <g class="edge" data-id="B --&gt; I |No|">
   <polyline points="377.0,285.2 459.9,369.0 459.9,399.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="441.9" y="355.0" width="36.0" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
     <text x="459.9" y="369.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">No</text>
   </g>
   </g>
-  <g class="edge" data-id="I --&gt; J">
+  <g class="edge" data-id="I --&gt; J |Yes|">
   <polyline points="455.7,448.5 441.4,529.0 441.4,559.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="422.3" y="515.0" width="38.2" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
@@ -62,7 +62,7 @@
   <g class="edge" data-id="J --&gt; K">
   <line x1="446.6" y1="610.0" x2="469.3" y2="719.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   </g>
-  <g class="edge" data-id="I --&gt; G">
+  <g class="edge" data-id="I --&gt; G |No|">
   <polyline points="529.9,425.0 597.3,425.0 597.3,841.0 357.0,841.0 380.4,841.0 380.4,1065.0 357.0,1065.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="362.4" y="827.0" width="36.0" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
