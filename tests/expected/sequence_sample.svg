@@ -14,10 +14,10 @@
     <text x="100.0" y="100.0" fill="#2d3748" font-size="14" font-weight="600" text-anchor="start" dominant-baseline="hanging">ClientFlow</text>
   </g>
   <g class="edge" data-id="A --&gt; B">
-  <polyline points="278.0,214.0 278.0,305.4 278.0,323.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  <polyline points="260.1,214.0 246.0,233.8 246.0,278.5 246.0,323.2 252.9,332.9" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
-    <rect x="221.9" y="291.4" width="112.2" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
-    <text x="278.0" y="305.4" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">POST /diagram</text>
+    <rect x="189.9" y="264.5" width="112.2" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
+    <text x="246.0" y="278.5" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">POST /diagram</text>
   </g>
   </g>
   <g class="edge" data-id="B --&gt; C">
