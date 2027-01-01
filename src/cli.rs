@@ -5,10 +5,10 @@ use std::fs;
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 
+use oxdraw::Diagram;
 #[cfg(feature = "server")]
 use oxdraw::serve::{ServeArgs, run_serve};
 use oxdraw::utils::split_source_and_overrides;
-use oxdraw::{Diagram, LayoutOverrides};
 
 const DEFAULT_NEW_DIAGRAM_NAME: &str = "diagram.mmd";
 
@@ -988,10 +988,7 @@ fn run_render(cli: RenderArgs) -> Result<()> {
     }
 
     let definition_raw = load_definition(&input_source)?;
-    let (definition_body, overrides) = match &input_source {
-        InputSource::File(path) => read_definition_and_overrides(path)?,
-        InputSource::Stdin => (definition_raw.clone(), LayoutOverrides::default()),
-    };
+    let (definition_body, overrides) = split_source_and_overrides(&definition_raw)?;
 
     let diagram = Diagram::parse(&definition_body)?;
     let override_ref = if overrides.is_empty() {
@@ -1292,12 +1289,6 @@ fn load_definition(source: &InputSource) -> Result<String> {
             }
         }
     }
-}
-
-fn read_definition_and_overrides(path: &Path) -> Result<(String, LayoutOverrides)> {
-    let contents =
-        fs::read_to_string(path).with_context(|| format!("failed to read '{}'", path.display()))?;
-    split_source_and_overrides(&contents)
 }
 
 fn write_output(dest: OutputDestination, bytes: &[u8], quiet: bool) -> Result<()> {
