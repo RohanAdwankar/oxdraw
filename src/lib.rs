@@ -9,6 +9,7 @@ pub mod codedown;
 pub mod codemap;
 pub mod diagram;
 pub mod editor_core;
+mod icons;
 #[cfg(feature = "server")]
 pub mod serve;
 pub mod utils;

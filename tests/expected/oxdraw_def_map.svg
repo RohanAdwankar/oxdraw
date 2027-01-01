@@ -181,7 +181,8 @@
   </g>
   <g class="node" data-id="L">
   <rect x="257.4" y="1040.0" width="193.2" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <text x="354.0" y="1065.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Parse LLM Response</text>
+  <path class="node-icon" aria-hidden="true" transform="translate(269.4 1056.0) scale(0.75)" d="M2 7h20l-4-4m4 4-4 4 M22 17H2l4 4m-4-4 4-4" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="366.0" y="1065.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Parse LLM Response</text>
   </g>
   <g class="node" data-id="M">
   <rect x="153.8" y="1200.0" width="400.4" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
@@ -193,7 +194,8 @@
   </g>
   <g class="node" data-id="O">
   <rect x="746.2" y="720.0" width="163.6" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <text x="828.0" y="745.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">locate_ui_dist</text>
+  <path class="node-icon" aria-hidden="true" transform="translate(758.2 736.0) scale(0.75)" d="M2 3h20v14H2Z M12 17v4m-5 0h10" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="840.0" y="745.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">locate_ui_dist</text>
   </g>
   <g class="node" data-id="P">
   <rect x="929.8" y="720.0" width="230.2" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
