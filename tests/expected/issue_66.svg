@@ -20,28 +20,28 @@
     <text x="591.8" y="209.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">interacts with</text>
   </g>
   </g>
-  <g class="edge" data-id="App --&gt; Auth">
+  <g class="edge" data-id="App &lt;--&gt; Auth">
   <polyline points="502.6,289.8 217.2,369.0 217.2,397.0" fill="none" stroke="#2d3748" stroke-width="2" marker-start="url(#arrow-start)" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="124.1" y="355.0" width="186.2" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
     <text x="217.2" y="369.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">sign in / token refresh</text>
   </g>
   </g>
-  <g class="edge" data-id="App --&gt; API">
+  <g class="edge" data-id="App &lt;--&gt; API">
   <polyline points="566.0,292.0 492.6,369.0 492.6,397.0" fill="none" stroke="#2d3748" stroke-width="2" marker-start="url(#arrow-start)" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="414.3" y="355.0" width="156.6" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
     <text x="492.6" y="369.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">authenticated HTTPS</text>
   </g>
   </g>
-  <g class="edge" data-id="API --&gt; SQL">
+  <g class="edge" data-id="API &lt;--&gt; SQL">
   <polyline points="469.3,452.0 400.8,531.6 400.8,563.0" fill="none" stroke="#2d3748" stroke-width="2" marker-start="url(#arrow-start)" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="322.5" y="517.6" width="156.6" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
     <text x="400.8" y="531.6" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">reads / writes data</text>
   </g>
   </g>
-  <g class="edge" data-id="App --&gt; Blob">
+  <g class="edge" data-id="App &lt;--&gt; Blob">
   <polyline points="637.5,292.0 768.0,369.0 768.0,397.0" fill="none" stroke="#2d3748" stroke-width="2" marker-start="url(#arrow-start)" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="686.0" y="355.0" width="164.0" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
@@ -71,27 +71,31 @@
   </g>
   <g class="node" data-id="User">
   <rect x="521.8" y="80.0" width="140.0" height="50.0" rx="30" ry="30" fill="#c4f1f9" stroke="#2d3748" stroke-width="2" />
-  <text x="591.8" y="105.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">User</text>
+  <path class="node-icon" aria-hidden="true" transform="translate(533.8 96.0) scale(0.75)" d="M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0 M4 21v-2a8 6 0 0 1 16 0v2Z" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="603.8" y="105.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">User</text>
   </g>
   <g class="node" data-id="App">
   <rect x="502.6" y="238.0" width="178.4" height="54.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <text x="591.8" fill="#1a202c" font-size="14" text-anchor="middle">
-    <tspan x="591.8" y="257.0" dominant-baseline="middle">Client App</tspan>
-    <tspan x="591.8" y="273.0" dominant-baseline="middle">(Multi-platform)</tspan>
+  <path class="node-icon" aria-hidden="true" transform="translate(514.6 256.0) scale(0.75)" d="M2 3h20v14H2Z M12 17v4m-5 0h10" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="603.8" fill="#1a202c" font-size="14" text-anchor="middle">
+    <tspan x="603.8" y="257.0" dominant-baseline="middle">Client App</tspan>
+    <tspan x="603.8" y="273.0" dominant-baseline="middle">(Multi-platform)</tspan>
   </text>
   </g>
   <g class="node" data-id="Auth">
   <rect x="128.0" y="398.0" width="178.4" height="54.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <text x="217.2" fill="#1a202c" font-size="14" text-anchor="middle">
-    <tspan x="217.2" y="417.0" dominant-baseline="middle">Auth Service</tspan>
-    <tspan x="217.2" y="433.0" dominant-baseline="middle">(Authentication)</tspan>
+  <path class="node-icon" aria-hidden="true" transform="translate(140.0 416.0) scale(0.75)" d="M5 2h14v20H5Z M8 6h8M8 10h8M8 18h1" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="229.2" fill="#1a202c" font-size="14" text-anchor="middle">
+    <tspan x="229.2" y="417.0" dominant-baseline="middle">Auth Service</tspan>
+    <tspan x="229.2" y="433.0" dominant-baseline="middle">(Authentication)</tspan>
   </text>
   </g>
   <g class="node" data-id="API">
   <rect x="422.6" y="398.0" width="140.0" height="54.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <text x="492.6" fill="#1a202c" font-size="14" text-anchor="middle">
-    <tspan x="492.6" y="417.0" dominant-baseline="middle">App Server</tspan>
-    <tspan x="492.6" y="433.0" dominant-baseline="middle">(.NET API)</tspan>
+  <path class="node-icon" aria-hidden="true" transform="translate(434.6 416.0) scale(0.75)" d="M5 2h14v20H5Z M8 6h8M8 10h8M8 18h1" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="504.6" fill="#1a202c" font-size="14" text-anchor="middle">
+    <tspan x="504.6" y="417.0" dominant-baseline="middle">App Server</tspan>
+    <tspan x="504.6" y="433.0" dominant-baseline="middle">(.NET API)</tspan>
   </text>
   </g>
   <g class="node" data-id="SQL">
@@ -109,23 +113,26 @@
   </g>
   <g class="node" data-id="Logging">
   <rect x="495.2" y="562.0" width="178.4" height="54.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <text x="584.4" fill="#1a202c" font-size="14" text-anchor="middle">
-    <tspan x="584.4" y="581.0" dominant-baseline="middle">Logging Service</tspan>
-    <tspan x="584.4" y="597.0" dominant-baseline="middle">(Server Logging)</tspan>
+  <path class="node-icon" aria-hidden="true" transform="translate(507.2 580.0) scale(0.75)" d="M5 2h14v20H5Z M8 6h8M8 10h8M8 18h1" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="596.4" fill="#1a202c" font-size="14" text-anchor="middle">
+    <tspan x="596.4" y="581.0" dominant-baseline="middle">Logging Service</tspan>
+    <tspan x="596.4" y="597.0" dominant-baseline="middle">(Server Logging)</tspan>
   </text>
   </g>
   <g class="node" data-id="ErrorTracker">
   <rect x="938.4" y="398.0" width="171.0" height="54.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <text x="1023.9" fill="#1a202c" font-size="14" text-anchor="middle">
-    <tspan x="1023.9" y="417.0" dominant-baseline="middle">Error Tracker</tspan>
-    <tspan x="1023.9" y="433.0" dominant-baseline="middle">(Client Errors)</tspan>
+  <path class="node-icon" aria-hidden="true" transform="translate(950.4 416.0) scale(0.75)" d="M12 3 22 21H2Z M12 10v4m0 3v.3" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="1035.9" fill="#1a202c" font-size="14" text-anchor="middle">
+    <tspan x="1035.9" y="417.0" dominant-baseline="middle">Error Tracker</tspan>
+    <tspan x="1035.9" y="433.0" dominant-baseline="middle">(Client Errors)</tspan>
   </text>
   </g>
   <g class="node" data-id="Repo">
   <rect x="953.2" y="558.0" width="141.4" height="54.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <text x="1023.9" fill="#1a202c" font-size="14" text-anchor="middle">
-    <tspan x="1023.9" y="577.0" dominant-baseline="middle">Source Repo</tspan>
-    <tspan x="1023.9" y="593.0" dominant-baseline="middle">(Private)</tspan>
+  <path class="node-icon" aria-hidden="true" transform="translate(965.2 576.0) scale(0.75)" d="M4 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0 M6 7v10 M4 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0 M6 15q12 0 12-8 M16 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="1035.9" fill="#1a202c" font-size="14" text-anchor="middle">
+    <tspan x="1035.9" y="577.0" dominant-baseline="middle">Source Repo</tspan>
+    <tspan x="1035.9" y="593.0" dominant-baseline="middle">(Private)</tspan>
   </text>
   </g>
 </svg>

@@ -1,10 +1,14 @@
 'use client';
 
+import type { Palette } from "../lib/nodePalette";
 import type { CodeMapMapping, DiagramData, LayoutUpdate, Point } from "../lib/types";
 
 export type NodeCreateDirection = "up" | "right" | "down" | "left";
 
 export interface DiagramCanvasProps {
+  palette: Palette;
+  onAddNode?: () => void;
+  addDisabled?: boolean;
   diagram: DiagramData;
   onNodeMove: (id: string, position: Point | null) => void;
   onLayoutUpdate?: (update: LayoutUpdate) => void;

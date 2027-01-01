@@ -1,5 +1,7 @@
 'use client';
 
+import { nodeColors } from "../lib/nodePalette";
+import { addNode, editNode } from "../lib/nodeEdits";
 import {
   ChangeEvent,
   KeyboardEvent as ReactKeyboardEvent,
@@ -9,6 +11,8 @@ import {
   useRef,
   useState,
 } from "react";
+import Icon from "../components/Icon";
+import SourceEditor from "../components/SourceEditor";
 import WasmDiagramCanvas from "../components/WasmDiagramCanvas";
 import type { NodeCreateDirection } from "../components/diagramCanvasTypes";
 import MarkdownViewer from "../components/MarkdownViewer";
@@ -390,16 +394,37 @@ export default function Home() {
   const [markdownContent, setMarkdownContent] = useState<string>("");
   const [selectedFile, setSelectedFile] = useState<{ path: string; content: string } | null>(null);
   const [highlightedLines, setHighlightedLines] = useState<{ start: number; end: number } | null>(null);
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [theme, setTheme] = useState<"light" | "dark">("dark");
+  const [connectNew, setConnectNew] = useState(true);
+  const [pastel, setPastel] = useState(false);
+  useEffect(() => {
+    setPastel(localStorage.getItem("oxdraw.pastel") === "true");
+  }, []);
+  const flowchart = diagram?.kind === "flowchart" && !codedownMode && !codeMapMode;
+  const palette = flowchart && !pastel ? theme : "pastel";
+  const [grid,setGrid] = useState(true);
   const [searchResults, setSearchResults] = useState<SearchResult[] | null>(null);
   const [activeSearchIndex, setActiveSearchIndex] = useState<number>(0);
-  const [leftPanelWidth, setLeftPanelWidth] = useState(280);
-  const [isLeftPanelResizing, setIsLeftPanelResizing] = useState(false);
-  const [isLeftPanelCollapsed, setIsLeftPanelCollapsed] = useState(false);
+  const [propertiesWidth, setPropertiesWidth] = useState(280);
+  const [isPropertiesResizing, setIsPropertiesResizing] = useState(false);
+  const [isPropertiesCollapsed, setIsPropertiesCollapsed] = useState(false);
 
-  const [rightPanelWidth, setRightPanelWidth] = useState(380);
-  const [isRightPanelResizing, setIsRightPanelResizing] = useState(false);
-  const [isRightPanelCollapsed, setIsRightPanelCollapsed] = useState(false);
+  const [sourcePanelWidth, setSourcePanelWidth] = useState(330);
+  const [isSourcePanelResizing, setIsSourcePanelResizing] = useState(false);
+  const [isSourcePanelCollapsed, setIsSourcePanelCollapsed] = useState(false);
+  useEffect(() => {
+    const compact = matchMedia("(max-width: 850px)");
+    const closePanels = () => {
+      if (compact.matches) {
+        setIsPropertiesCollapsed(true);
+        setIsSourcePanelCollapsed(true);
+      }
+    };
+    closePanels();
+    compact.addEventListener("change", closePanels);
+    return () => compact.removeEventListener("change", closePanels);
+  }, []);
+
   const [svgMarkup, setSvgMarkup] = useState("");
   const [downloadingPng, setDownloadingPng] = useState(false);
   const [sharingLink, setSharingLink] = useState(false);
@@ -427,31 +452,31 @@ export default function Home() {
     setTheme((prev) => (prev === "light" ? "dark" : "light"));
   }, []);
 
-  const startLeftPanelResizing = useCallback((e: React.MouseEvent) => {
+  const startPropertiesResizing = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
-    setIsLeftPanelResizing(true);
+    setIsPropertiesResizing(true);
   }, []);
 
-  const startRightPanelResizing = useCallback((e: React.MouseEvent) => {
+  const startSourcePanelResizing = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
-    setIsRightPanelResizing(true);
+    setIsSourcePanelResizing(true);
   }, []);
 
   useEffect(() => {
-    if (!isLeftPanelResizing && !isRightPanelResizing) return;
+    if (!isPropertiesResizing && !isSourcePanelResizing) return;
 
     const handleMouseMove = (e: MouseEvent) => {
-      if (isLeftPanelResizing) {
-        setLeftPanelWidth(Math.max(200, Math.min(e.clientX, 600)));
-      } else if (isRightPanelResizing) {
-        const newWidth = document.body.clientWidth - e.clientX;
-        setRightPanelWidth(Math.max(300, newWidth));
+      if (isPropertiesResizing) {
+        setPropertiesWidth(Math.max(200, Math.min(document.body.clientWidth - e.clientX, 600)));
+      } else if (isSourcePanelResizing) {
+        const newWidth = e.clientX;
+        setSourcePanelWidth(Math.max(300, newWidth));
       }
     };
 
     const handleMouseUp = () => {
-      setIsLeftPanelResizing(false);
-      setIsRightPanelResizing(false);
+      setIsPropertiesResizing(false);
+      setIsSourcePanelResizing(false);
     };
 
     window.addEventListener("mousemove", handleMouseMove);
@@ -461,7 +486,7 @@ export default function Home() {
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("mouseup", handleMouseUp);
     };
-  }, [isLeftPanelResizing, isRightPanelResizing]);
+  }, [isPropertiesResizing, isSourcePanelResizing]);
 
   const selectedNode = useMemo(() => {
     if (!diagram || !selectedNodeId) {
@@ -469,6 +494,8 @@ export default function Home() {
     }
     return diagram.nodes.find((node) => node.id === selectedNodeId) ?? null;
   }, [diagram, selectedNodeId]);
+
+const colors = useMemo(() => selectedNode && nodeColors(selectedNode, palette), [selectedNode, palette]);
 
 const selectedEdge = useMemo(() => {
   if (!diagram || !selectedEdgeId) {
@@ -663,7 +690,7 @@ const handleNodeFillChange = useCallback(
       return;
     }
     const normalized = normalizeColorInput(value);
-    const fallback = DEFAULT_NODE_COLORS[selectedNode.shape];
+    const fallback = colors?.fill ?? DEFAULT_NODE_COLORS[selectedNode.shape];
     const currentFill = resolveColor(selectedNode.fillColor, fallback);
     if (currentFill === normalized) {
       return;
@@ -676,7 +703,7 @@ const handleNodeFillChange = useCallback(
       },
     });
   },
-  [selectedNode, submitStyleUpdate]
+  [selectedNode, submitStyleUpdate, colors]
 );
 
 const handleNodeStrokeChange = useCallback(
@@ -685,7 +712,7 @@ const handleNodeStrokeChange = useCallback(
       return;
     }
     const normalized = normalizeColorInput(value);
-    const currentStroke = resolveColor(selectedNode.strokeColor, DEFAULT_EDGE_COLOR);
+    const currentStroke = resolveColor(selectedNode.strokeColor, colors?.stroke ?? DEFAULT_EDGE_COLOR);
     if (currentStroke === normalized) {
       return;
     }
@@ -697,7 +724,7 @@ const handleNodeStrokeChange = useCallback(
       },
     });
   },
-  [selectedNode, submitStyleUpdate]
+  [selectedNode, submitStyleUpdate, colors]
 );
 
 const handleNodeTextColorChange = useCallback(
@@ -706,7 +733,7 @@ const handleNodeTextColorChange = useCallback(
       return;
     }
     const normalized = normalizeColorInput(value);
-    const currentText = resolveColor(selectedNode.textColor, DEFAULT_NODE_TEXT);
+    const currentText = resolveColor(selectedNode.textColor, colors?.text ?? DEFAULT_NODE_TEXT);
     if (currentText === normalized) {
       return;
     }
@@ -718,7 +745,7 @@ const handleNodeTextColorChange = useCallback(
       },
     });
   },
-  [selectedNode, submitStyleUpdate]
+  [selectedNode, submitStyleUpdate, colors]
 );
 
 const handleNodeLabelFillChange = useCallback(
@@ -1452,31 +1479,6 @@ const handleShare = useCallback(async () => {
   }
 }, [codedownMode, sharingLink, sourceDraft]);
 
-const statusMessage = useMemo(() => {
-  if (loading) {
-    return "Loading diagram...";
-  }
-  if (saving) {
-    return "Saving changes...";
-  }
-  if (sourceSaving) {
-    return "Syncing source...";
-  }
-  if (downloadingPng) {
-    return "Preparing PNG download...";
-  }
-  if (sharingLink) {
-    return "Preparing share link...";
-  }
-  if (shareCopied) {
-    return "Share link copied.";
-  }
-  if (error) {
-    return `Error: ${error}`;
-  }
-  return diagram ? `Editing ${diagram.sourcePath}` : "No diagram selected";
-}, [diagram, downloadingPng, error, loading, saving, shareCopied, sharingLink, sourceSaving]);
-
 useEffect(() => {
   if (!diagram || dragging) {
     if (saveTimer.current !== null) {
@@ -1544,15 +1546,6 @@ const sourceStatus = useMemo(() => {
   return { label: "Synced", variant: "synced" as const };
 }, [sourceError, sourceSaving, sourceDraft, source]);
 
-const selectionLabel = useMemo(() => {
-  if (selectedNodeId) {
-    return `Selected node: ${selectedNodeId}`;
-  }
-  if (selectedEdgeId) {
-    return `Selected edge: ${selectedEdgeId}`;
-  }
-  return "No selection";
-}, [selectedEdgeId, selectedNodeId]);
 
 const hasSelection = selectedNodeId !== null || selectedEdgeId !== null;
 const ganttStyle = diagram?.kind === "gantt" ? diagram.gantt?.style : null;
@@ -1566,16 +1559,16 @@ const nodeFillValue = useMemo(() => {
     : ganttStyle?.taskFill;
   return resolveColor(
     selectedNode.fillColor,
-    ganttFallback ?? DEFAULT_NODE_COLORS[selectedNode.shape]
+    ganttFallback ?? colors?.fill ?? DEFAULT_NODE_COLORS[selectedNode.shape]
   );
-}, [ganttStyle, selectedNode]);
+}, [ganttStyle, selectedNode, colors]);
 
 const nodeStrokeValue = useMemo(() => {
   if (!selectedNode) {
     return DEFAULT_EDGE_COLOR.toLowerCase();
   }
-  return resolveColor(selectedNode.strokeColor, DEFAULT_EDGE_COLOR);
-}, [selectedNode]);
+  return resolveColor(selectedNode.strokeColor, colors?.stroke ?? DEFAULT_EDGE_COLOR);
+}, [selectedNode, colors]);
 
 const nodeTextValue = useMemo(() => {
   if (!selectedNode) {
@@ -1584,8 +1577,8 @@ const nodeTextValue = useMemo(() => {
   const ganttFallback = selectedNode.shape === "double-circle"
     ? ganttStyle?.milestoneText
     : ganttStyle?.taskText;
-  return resolveColor(selectedNode.textColor, ganttFallback ?? DEFAULT_NODE_TEXT);
-}, [ganttStyle, selectedNode]);
+  return resolveColor(selectedNode.textColor, ganttFallback ?? colors?.text ?? DEFAULT_NODE_TEXT);
+}, [ganttStyle, selectedNode, colors]);
 
 const ganttRowEvenValue = useMemo(() => {
   return resolveColor(ganttStyle?.rowFillEven, "#eff6ff");
@@ -1640,6 +1633,42 @@ const edgeColorValue = useMemo(() => {
 
 const edgeLineValue = selectedEdge?.kind ?? "solid";
 const edgeArrowValue = selectedEdge?.arrowDirection ?? "forward";
+
+const editDisabled = saving || sourceSaving || dragging || sourceDraft !== source;
+const editableNode = flowchart && selectedNode &&
+  ["rectangle", "diamond", "stadium"].includes(selectedNode.shape);
+
+async function saveNodeEdit(next: string, createdId?: string) {
+  if (editDisabled || next === source) return;
+  setSaving(true);
+  try {
+    await updateSource(next);
+    await loadDiagram({ silent: true });
+    if (createdId) {
+      handleSelectNode(createdId);
+      if (window.innerWidth > 850) setIsPropertiesCollapsed(false);
+    }
+  } catch (err) {
+    setError((err as Error).message);
+  } finally {
+    setSaving(false);
+  }
+}
+
+function createNode() {
+  if (!diagram) return;
+  const next = addNode(source, diagram.nodes, connectNew ? selectedNode?.id : undefined);
+  void saveNodeEdit(next.source, next.id);
+}
+
+function changeNode(shape: string, label: string) {
+  if (!selectedNode) return;
+  try {
+    void saveNodeEdit(editNode(source, selectedNode, shape, label));
+  } catch (err) {
+    setError((err as Error).message);
+  }
+}
 
 const nodeControlsDisabled = !selectedNode || saving;
 const edgeControlsDisabled = !selectedEdge || saving;
@@ -1697,19 +1726,12 @@ const handleLineClick = useCallback((line: number) => {
 return (
   <div className="app">
     <header className="toolbar">
-      <div className="status" role="status" aria-live="polite">
-        {statusMessage}
+      <div className="brand">
+        <svg width="29" height="29" viewBox="0 0 30 30" fill="none" stroke="var(--accent)" strokeWidth="3.8"><path d="M5 10V6Q5 4 7 4H23Q25 4 25 6V10L5 20V24Q5 26 7 26H23Q25 26 25 24V20L5 10Z" strokeLinejoin="round"/></svg> oxdraw
       </div>
       <div className="actions">
-        <button onClick={toggleTheme} title="Toggle Theme">
-          {theme === "light" ? "Dark Mode" : "Light Mode"}
-        </button>
-        <button
-          onClick={() => void handleDownloadPng()}
-          disabled={codedownMode || !diagram || !svgMarkup || loading || saving || sourceSaving || downloadingPng}
-          title="Download the current diagram as a PNG"
-        >
-          {downloadingPng ? "Downloading PNG..." : "Download PNG"}
+        <button onClick={toggleTheme} title="Toggle theme">
+          <Icon name={theme === "light" ? "moon" : "sun"} />
         </button>
         {LOCAL_MODE && (
           <button
@@ -1717,7 +1739,7 @@ return (
             disabled={codedownMode || !diagram || loading || saving || sourceSaving || sharingLink}
             title="Copy a shareable link for the current diagram"
           >
-            {sharingLink ? "Sharing..." : shareCopied ? "Link Copied" : "Share"}
+            <Icon name="link" /><span>{sharingLink ? "Sharing..." : shareCopied ? "Link Copied" : "Share"}</span>
           </button>
         )}
         {isCodeAnnotated && codeMapMapping && (
@@ -1728,37 +1750,30 @@ return (
             {codeMapMode ? "Edit Diagram" : "View Code Map"}
           </button>
         )}
-        <button
-          onClick={handleResetOverrides}
-          disabled={!hasOverrides(diagram) || saving || sourceSaving}
-          title="Remove all manual positions"
+        <button className="primary"
+          onClick={() => void handleDownloadPng()}
+          disabled={codedownMode || !diagram || !svgMarkup || loading || saving || sourceSaving || downloadingPng}
+          title="Download the current diagram as a PNG"
         >
-          Reset overrides
-        </button>
-        <button
-          onClick={() => void handleDeleteSelection()}
-          disabled={!hasSelection || saving || sourceSaving}
-          title="Delete the currently selected node or edge"
-        >
-          Delete selected
+          <Icon name="download" /><span>{downloadingPng ? "Downloading PNG..." : "Export PNG"}</span>
         </button>
       </div>
     </header>
-    <main className="workspace">
+    <main className="workspace" data-grid={grid}>
       {diagram && !loading ? (
         <>
-          {isLeftPanelCollapsed ? (
-            <div className="collapse-button collapsed-left" onClick={() => setIsLeftPanelCollapsed(false)} title="Expand Style Panel">
-              ›
-            </div>
+          {isPropertiesCollapsed ? (
+            <button className="open-properties" onClick={() => setIsPropertiesCollapsed(false)} title="Expand Properties">
+              <Icon name="sliders" />
+            </button>
           ) : (
-              <aside className="style-panel" style={{ width: leftPanelWidth, maxWidth: "none" }}>
+              <aside className="style-panel" style={{ width: propertiesWidth }}>
                 <div
                   className="resize-handle"
-                  onMouseDown={startLeftPanelResizing}
+                  onMouseDown={startPropertiesResizing}
                   style={{
                     position: "absolute",
-                    right: 0,
+                    left: 0,
                     top: 0,
                     bottom: 0,
                     width: "8px",
@@ -1767,20 +1782,23 @@ return (
                     background: "transparent",
                   }}
                 />
-                <button className="collapse-button left" onClick={() => setIsLeftPanelCollapsed(true)} title="Collapse Style Panel">
-                  ‹
-                </button>
+
                 <div className="panel-header">
-                  <span className="panel-title">Style</span>
-                  <span className="panel-caption">
-                    {selectedNode
-                      ? `Node: ${selectedNode.label || selectedNode.id}`
-                      : selectedEdge
-                        ? `Edge: ${selectedEdge.label || `${selectedEdge.from}→${selectedEdge.to}`}`
-                        : "Select an element"}
-                  </span>
+                  <Icon name="sliders" /> Properties
+                  <button onClick={() => setIsPropertiesCollapsed(true)} title="Hide properties"><Icon name="right" /></button>
                 </div>
                 <div className="panel-body">
+                {flowchart && <label className="grid-setting">Connect new nodes
+                  <input type="checkbox" checked={connectNew} onChange={e => setConnectNew(e.target.checked)} />
+                </label>}
+                {flowchart && <label className="grid-setting">Pastel nodes
+                  <input type="checkbox" checked={pastel} onChange={e => {
+                    setPastel(e.target.checked);
+                    localStorage.setItem("oxdraw.pastel", String(e.target.checked));
+                  }} />
+                </label>}
+                <label className="grid-setting">Dot grid<input type="checkbox" checked={grid} onChange={e=>setGrid(e.target.checked)} /></label>
+                {!hasSelection && diagram.kind !== "gantt" && <p>Select a node or connector to edit its appearance.</p>}
                 {diagram.kind === "gantt" && diagram.gantt ? (
                   <section className="style-section">
                     <header className="section-heading">
@@ -1847,14 +1865,36 @@ return (
                     </div>
                   </section>
                 ) : null}
+                {selectedNode && (
                 <section className="style-section">
                   <header className="section-heading">
-                    <h3>Node</h3>
-                    <span className={selectedNode ? "section-caption" : "section-caption muted"}>
-                      {selectedNode ? selectedNode.label || selectedNode.id : "No node selected"}
-                    </span>
+                    <h3>Node {selectedNode.id}</h3>
+                    {editableNode ? (
+                      <select aria-label="Node type" value={selectedNode.shape} disabled={editDisabled}
+                        onChange={e => changeNode(e.target.value, selectedNode.label)}>
+                        <option value="rectangle">Process</option>
+                        <option value="diamond">Decision</option>
+                        <option value="stadium">Start / End</option>
+                      </select>
+                    ) : <span className="section-caption">{selectedNode.label}</span>}
                   </header>
+                  {editableNode && <label className="style-control">Label
+                    <input className="node-label" key={JSON.stringify([selectedNode.id, selectedNode.label])}
+                      defaultValue={selectedNode.label} disabled={editDisabled}
+                      onKeyDown={e => {
+                        if (e.key === "Escape") e.currentTarget.value = selectedNode.label;
+                        if (e.key === "Enter" || e.key === "Escape") e.currentTarget.blur();
+                      }}
+                      onBlur={e => {
+                        if (e.target.value !== selectedNode.label) changeNode(selectedNode.shape, e.target.value);
+                      }} />
+                  </label>}
                   <div className="style-controls" aria-disabled={nodeControlsDisabled}>
+                    {!selectedNode.image && <div className="palette">
+                      {["#cbd5e1","#93c5fd","#c4b5fd","#fcd98b","#fda4af","#86efcc","#c0f78b"].map(color =>
+                        <button key={color} title={`Fill ${color}`} style={{background:color}} disabled={nodeControlsDisabled} onClick={()=>handleNodeFillChange(color)} />
+                      )}
+                    </div>}
                     <div className="style-color-row">
                       {!selectedNode?.image ? (
                         <label className="style-control">
@@ -1908,6 +1948,7 @@ return (
                         </>
                       ) : null}
                     </div>
+                    <details><summary>Image settings</summary>
                     <div className="style-control image-control">
                       <span>Image</span>
                       <div className="image-control-actions">
@@ -1959,6 +2000,7 @@ return (
                         disabled={nodeControlsDisabled || !selectedNode?.image}
                       />
                     </label>
+                    </details>
                   </div>
                   <button
                     type="button"
@@ -1993,7 +2035,8 @@ return (
                     </div>
                   )}
                 </section>
-
+                )}
+                {selectedEdge && (
                 <section className="style-section">
                   <header className="section-heading">
                     <h3>Edge</h3>
@@ -2059,6 +2102,21 @@ return (
                     Reset edge style
                   </button>
                 </section>
+                )}
+        <button
+          onClick={handleResetOverrides}
+          disabled={!hasOverrides(diagram) || saving || sourceSaving}
+          title="Remove all manual positions"
+        >
+          Reset overrides
+        </button>
+        <button
+          onClick={() => void handleDeleteSelection()}
+          disabled={!hasSelection || saving || sourceSaving}
+          title="Delete the currently selected node or edge"
+        >
+          Delete selected
+        </button>
               </div>
             </aside>
           )}
@@ -2070,6 +2128,9 @@ return (
               />
             ) : (
               <WasmDiagramCanvas
+                palette={palette}
+                onAddNode={flowchart ? createNode : undefined}
+                addDisabled={editDisabled}
                 diagram={diagram}
                 onNodeMove={handleNodeMove}
                 onLayoutUpdate={handleLayoutUpdate}
@@ -2099,18 +2160,18 @@ return (
               onNextMatch={handleNextMatch}
             />
           ) : (
-            isRightPanelCollapsed ? (
-              <div className="collapse-button collapsed-right" onClick={() => setIsRightPanelCollapsed(false)} title="Expand Source Panel">
-                ‹
-              </div>
+            isSourcePanelCollapsed ? (
+              <button className="open-source" onClick={() => setIsSourcePanelCollapsed(false)} title="Expand Source Panel">
+                <Icon name="code" />
+              </button>
             ) : (
-              <aside className="source-panel" style={{ width: rightPanelWidth, maxWidth: "none" }}>
+              <aside className="source-panel" style={{ width: sourcePanelWidth }}>
                 <div
                   className="resize-handle"
-                  onMouseDown={startRightPanelResizing}
+                  onMouseDown={startSourcePanelResizing}
                   style={{
                     position: "absolute",
-                    left: 0,
+                    right: 0,
                     top: 0,
                     bottom: 0,
                     width: "8px",
@@ -2119,24 +2180,13 @@ return (
                     background: "transparent",
                   }}
                 />
-                <button className="collapse-button right" onClick={() => setIsRightPanelCollapsed(true)} title="Collapse Source Panel">
-                  ›
-                </button>
+
                 <div className="panel-header">
-                  <span className="panel-title">Source</span>
-                  <span className="panel-path">{diagram.sourcePath}</span>
+                  <Icon name="file" /><span className="panel-path">{diagram.sourcePath}</span>
+                  <button onClick={() => setIsSourcePanelCollapsed(true)} title="Hide source"><Icon name="left" /></button>
                 </div>
-                <textarea
-                  className="source-editor"
-                  value={sourceDraft}
-                  onChange={handleSourceChange}
-                  spellCheck={false}
-                  aria-label="Diagram source"
-                />
-                <div className="panel-footer">
-                  <span className={`source-status ${sourceStatus.variant}`}>{sourceStatus.label}</span>
-                  <span className="selection-label">{selectionLabel}</span>
-                </div>
+                <SourceEditor value={sourceDraft} onChange={handleSourceChange}/>
+                {sourceStatus.variant !== "synced" && <div role="status" className="panel-footer">{sourceStatus.label}</div>}
               </aside>
             )
           )}

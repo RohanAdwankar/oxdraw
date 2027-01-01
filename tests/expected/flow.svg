@@ -17,24 +17,24 @@
   </g>
   </g>
   <g class="edge" data-id="B --&gt; C">
-  <line x1="310.0" y1="290.0" x2="310.0" y2="399.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  <line x1="310.0" y1="290.0" x2="310.0" y2="380.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   </g>
   <g class="edge" data-id="C -.-&gt; D">
-  <polyline points="285.2,441.1 150.0,529.0 150.0,559.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" stroke-dasharray="8 6" />
+  <polyline points="275.6,447.4 150.0,529.0 150.0,559.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" stroke-dasharray="8 6" />
   <g pointer-events="none">
     <rect x="119.8" y="515.0" width="60.4" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
     <text x="150.0" y="529.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">Simple</text>
   </g>
   </g>
   <g class="edge" data-id="C -.-&gt; E">
-  <polyline points="310.0,450.0 310.0,529.0 310.0,559.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" stroke-dasharray="8 6" />
+  <polyline points="310.0,469.0 310.0,529.0 310.0,559.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" stroke-dasharray="8 6" />
   <g pointer-events="none">
     <rect x="292.0" y="515.0" width="36.0" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
     <text x="310.0" y="529.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">AI</text>
   </g>
   </g>
   <g class="edge" data-id="C -.-&gt; F">
-  <polyline points="334.8,441.1 470.0,529.0 470.0,559.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" stroke-dasharray="8 6" />
+  <polyline points="344.4,447.4 470.0,529.0 470.0,559.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" stroke-dasharray="8 6" />
   <g pointer-events="none">
     <rect x="447.2" y="515.0" width="45.6" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
     <text x="470.0" y="529.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">Fast</text>
@@ -49,7 +49,7 @@
   <text x="310.0" y="265.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Idea</text>
   </g>
   <g class="node" data-id="C">
-  <polygon points="310.0,400.0 380.0,425.0 310.0,450.0 240.0,425.0" fill="#fbcfe8" stroke="#2d3748" stroke-width="2" />
+  <polygon points="310.0,381.0 380.0,425.0 310.0,469.0 240.0,425.0" fill="#fbcfe8" stroke="#2d3748" stroke-width="2" />
   <text x="310.0" y="425.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Lang?</text>
   </g>
   <g class="node" data-id="D">
