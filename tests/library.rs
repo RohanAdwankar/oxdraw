@@ -69,3 +69,27 @@ fn diagram_parses_image_comments() -> Result<()> {
 
     Ok(())
 }
+
+#[test]
+fn margin_changes_the_canvas_size() -> Result<()> {
+    fn canvas_size(svg: &str) -> (f32, f32) {
+        let attribute = |name: &str| {
+            let start = svg.find(name).expect("attribute") + name.len();
+            let end = start + svg[start..].find('"').expect("closing quote");
+            svg[start..end].parse::<f32>().expect("number")
+        };
+        (attribute("width=\""), attribute("height=\""))
+    }
+
+    let mut diagram = Diagram::parse("graph TD\n    A --> B")?;
+    let (default_width, default_height) = canvas_size(&diagram.render_svg("white", None)?);
+
+    diagram.margin = 8.0;
+    let (width, height) = canvas_size(&diagram.render_svg("white", None)?);
+
+    // 72px less on each side
+    assert_eq!(default_width - width, 144.0);
+    assert_eq!(default_height - height, 144.0);
+
+    Ok(())
+}

@@ -319,6 +319,7 @@ impl EditorCore {
             &diagram.edges,
             &diagram.subgraphs,
             &diagram.nodes,
+            diagram.margin,
         )?;
 
         let mut nodes = Vec::new();
@@ -840,6 +841,7 @@ impl EditorCore {
             &diagram.edges,
             &diagram.subgraphs,
             &diagram.nodes,
+            diagram.margin,
         )?;
 
         let visual = geometry

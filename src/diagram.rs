@@ -100,6 +100,8 @@ pub struct Diagram {
     pub edges: Vec<Edge>,
     pub subgraphs: Vec<Subgraph>,
     pub node_membership: HashMap<String, Vec<String>>,
+    /// Empty space around a rendered flowchart, in pixels.
+    pub margin: f32,
 }
 
 impl LayoutOverrides {
@@ -285,6 +287,7 @@ impl Diagram {
                 .map(SubgraphBuilder::into_subgraph)
                 .collect(),
             node_membership,
+            margin: LAYOUT_MARGIN,
         })
     }
 
@@ -304,6 +307,7 @@ impl Diagram {
             &self.edges,
             &self.subgraphs,
             &self.nodes,
+            self.margin,
         )?;
 
         let mut clip_defs = String::new();
@@ -4668,6 +4672,7 @@ pub fn align_geometry(
     edges: &[Edge],
     subgraphs: &[Subgraph],
     nodes: &HashMap<String, Node>,
+    margin: f32,
 ) -> Result<Geometry> {
     if positions.is_empty() {
         bail!("diagram does not declare any nodes");
@@ -4743,11 +4748,11 @@ pub fn align_geometry(
         bail!("unable to compute diagram bounds");
     }
 
-    let width = (max_x - min_x).max(fallback_width) + LAYOUT_MARGIN * 2.0;
-    let height = (max_y - min_y).max(fallback_height) + LAYOUT_MARGIN * 2.0;
+    let width = (max_x - min_x).max(fallback_width) + margin * 2.0;
+    let height = (max_y - min_y).max(fallback_height) + margin * 2.0;
 
-    let shift_x = LAYOUT_MARGIN - min_x;
-    let shift_y = LAYOUT_MARGIN - min_y;
+    let shift_x = margin - min_x;
+    let shift_y = margin - min_y;
 
     let mut shifted_positions = HashMap::new();
     for (id, point) in positions {
@@ -5499,6 +5504,7 @@ fn parse_gantt_diagram(lines: Vec<String>, original_source: &str) -> Result<Diag
             .map(SubgraphBuilder::into_subgraph)
             .collect(),
         node_membership,
+        margin: LAYOUT_MARGIN,
     })
 }
 
