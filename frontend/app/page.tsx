@@ -1,5 +1,6 @@
 'use client';
 
+import { nodeColors } from "../lib/nodePalette";
 import { addNode, editNode } from "../lib/nodeEdits";
 import {
   ChangeEvent,
@@ -391,6 +392,12 @@ export default function Home() {
   const [highlightedLines, setHighlightedLines] = useState<{ start: number; end: number } | null>(null);
   const [theme, setTheme] = useState<"light" | "dark">("dark");
   const [connectNew, setConnectNew] = useState(true);
+  const [pastel, setPastel] = useState(false);
+  useEffect(() => {
+    setPastel(localStorage.getItem("oxdraw.pastel") === "true");
+  }, []);
+  const flowchart = diagram?.kind === "flowchart" && !codedownMode && !codeMapMode;
+  const palette = flowchart && !pastel ? theme : "pastel";
   const [grid,setGrid] = useState(true);
   const [searchResults, setSearchResults] = useState<SearchResult[] | null>(null);
   const [activeSearchIndex, setActiveSearchIndex] = useState<number>(0);
@@ -483,6 +490,8 @@ export default function Home() {
     }
     return diagram.nodes.find((node) => node.id === selectedNodeId) ?? null;
   }, [diagram, selectedNodeId]);
+
+const colors = useMemo(() => selectedNode && nodeColors(selectedNode, palette), [selectedNode, palette]);
 
 const selectedEdge = useMemo(() => {
   if (!diagram || !selectedEdgeId) {
@@ -677,7 +686,7 @@ const handleNodeFillChange = useCallback(
       return;
     }
     const normalized = normalizeColorInput(value);
-    const fallback = DEFAULT_NODE_COLORS[selectedNode.shape];
+    const fallback = colors?.fill ?? DEFAULT_NODE_COLORS[selectedNode.shape];
     const currentFill = resolveColor(selectedNode.fillColor, fallback);
     if (currentFill === normalized) {
       return;
@@ -690,7 +699,7 @@ const handleNodeFillChange = useCallback(
       },
     });
   },
-  [selectedNode, submitStyleUpdate]
+  [selectedNode, submitStyleUpdate, colors]
 );
 
 const handleNodeStrokeChange = useCallback(
@@ -699,7 +708,7 @@ const handleNodeStrokeChange = useCallback(
       return;
     }
     const normalized = normalizeColorInput(value);
-    const currentStroke = resolveColor(selectedNode.strokeColor, DEFAULT_EDGE_COLOR);
+    const currentStroke = resolveColor(selectedNode.strokeColor, colors?.stroke ?? DEFAULT_EDGE_COLOR);
     if (currentStroke === normalized) {
       return;
     }
@@ -711,7 +720,7 @@ const handleNodeStrokeChange = useCallback(
       },
     });
   },
-  [selectedNode, submitStyleUpdate]
+  [selectedNode, submitStyleUpdate, colors]
 );
 
 const handleNodeTextColorChange = useCallback(
@@ -720,7 +729,7 @@ const handleNodeTextColorChange = useCallback(
       return;
     }
     const normalized = normalizeColorInput(value);
-    const currentText = resolveColor(selectedNode.textColor, DEFAULT_NODE_TEXT);
+    const currentText = resolveColor(selectedNode.textColor, colors?.text ?? DEFAULT_NODE_TEXT);
     if (currentText === normalized) {
       return;
     }
@@ -732,7 +741,7 @@ const handleNodeTextColorChange = useCallback(
       },
     });
   },
-  [selectedNode, submitStyleUpdate]
+  [selectedNode, submitStyleUpdate, colors]
 );
 
 const handleNodeLabelFillChange = useCallback(
@@ -1487,16 +1496,16 @@ const nodeFillValue = useMemo(() => {
     : ganttStyle?.taskFill;
   return resolveColor(
     selectedNode.fillColor,
-    ganttFallback ?? DEFAULT_NODE_COLORS[selectedNode.shape]
+    ganttFallback ?? colors?.fill ?? DEFAULT_NODE_COLORS[selectedNode.shape]
   );
-}, [ganttStyle, selectedNode]);
+}, [ganttStyle, selectedNode, colors]);
 
 const nodeStrokeValue = useMemo(() => {
   if (!selectedNode) {
     return DEFAULT_EDGE_COLOR.toLowerCase();
   }
-  return resolveColor(selectedNode.strokeColor, DEFAULT_EDGE_COLOR);
-}, [selectedNode]);
+  return resolveColor(selectedNode.strokeColor, colors?.stroke ?? DEFAULT_EDGE_COLOR);
+}, [selectedNode, colors]);
 
 const nodeTextValue = useMemo(() => {
   if (!selectedNode) {
@@ -1505,8 +1514,8 @@ const nodeTextValue = useMemo(() => {
   const ganttFallback = selectedNode.shape === "double-circle"
     ? ganttStyle?.milestoneText
     : ganttStyle?.taskText;
-  return resolveColor(selectedNode.textColor, ganttFallback ?? DEFAULT_NODE_TEXT);
-}, [ganttStyle, selectedNode]);
+  return resolveColor(selectedNode.textColor, ganttFallback ?? colors?.text ?? DEFAULT_NODE_TEXT);
+}, [ganttStyle, selectedNode, colors]);
 
 const ganttRowEvenValue = useMemo(() => {
   return resolveColor(ganttStyle?.rowFillEven, "#eff6ff");
@@ -1563,7 +1572,6 @@ const edgeLineValue = selectedEdge?.kind ?? "solid";
 const edgeArrowValue = selectedEdge?.arrowDirection ?? "forward";
 
 const editDisabled = saving || sourceSaving || dragging || sourceDraft !== source;
-const flowchart = diagram?.kind === "flowchart" && !codedownMode && !codeMapMode;
 const editableNode = flowchart && selectedNode &&
   ["rectangle", "diamond", "stadium"].includes(selectedNode.shape);
 
@@ -1719,6 +1727,12 @@ return (
                 <div className="panel-body">
                 {flowchart && <label className="grid-setting">Connect new nodes
                   <input type="checkbox" checked={connectNew} onChange={e => setConnectNew(e.target.checked)} />
+                </label>}
+                {flowchart && <label className="grid-setting">Pastel nodes
+                  <input type="checkbox" checked={pastel} onChange={e => {
+                    setPastel(e.target.checked);
+                    localStorage.setItem("oxdraw.pastel", String(e.target.checked));
+                  }} />
                 </label>}
                 <label className="grid-setting">Dot grid<input type="checkbox" checked={grid} onChange={e=>setGrid(e.target.checked)} /></label>
                 {!hasSelection && diagram.kind !== "gantt" && <p>Select a node or connector to edit its appearance.</p>}
@@ -2051,6 +2065,7 @@ return (
               />
             ) : (
               <WasmDiagramCanvas
+                palette={palette}
                 onAddNode={flowchart ? createNode : undefined}
                 addDisabled={editDisabled}
                 diagram={diagram}

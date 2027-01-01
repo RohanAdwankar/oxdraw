@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="572" height="1254" viewBox="0 0 572 1254" font-family="Inter, system-ui, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="620" height="1254" viewBox="0 0 620 1254" font-family="Inter, system-ui, sans-serif">
   <defs>
         <marker id="arrow-end" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="strokeWidth">
             <path d="M1,1 L6,4 L1,7 z" fill="context-stroke" />
@@ -10,52 +10,52 @@
   </defs>
   <rect width="100%" height="100%" fill="white" />
   <g class="subgraph" data-id="ClientFlow">
-    <rect x="80.0" y="80.0" width="396.0" height="502.0" rx="16" ry="16" fill="#edf2f7" fill-opacity="0.7" stroke="#a0aec0" stroke-width="1.5" />
+    <rect x="80.0" y="80.0" width="396.0" height="540.0" rx="16" ry="16" fill="#edf2f7" fill-opacity="0.7" stroke="#a0aec0" stroke-width="1.5" />
     <text x="100.0" y="100.0" fill="#2d3748" font-size="14" font-weight="600" text-anchor="start" dominant-baseline="hanging">ClientFlow</text>
   </g>
   <g class="edge" data-id="A --&gt; B">
-  <polyline points="278.0,214.0 278.0,293.0 278.0,323.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  <polyline points="278.0,214.0 278.0,305.4 278.0,323.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
-    <rect x="221.9" y="279.0" width="112.2" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
-    <text x="278.0" y="293.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">POST /diagram</text>
+    <rect x="221.9" y="291.4" width="112.2" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
+    <text x="278.0" y="305.4" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">POST /diagram</text>
   </g>
   </g>
   <g class="edge" data-id="B --&gt; C">
-  <polyline points="262.4,369.2 198.0,453.0 198.0,483.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  <polyline points="254.2,402.6 198.0,484.4 198.0,521.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
-    <rect x="180.0" y="439.0" width="36.0" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
-    <text x="198.0" y="453.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">No</text>
+    <rect x="180.0" y="470.4" width="36.0" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
+    <text x="198.0" y="484.4" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">No</text>
   </g>
   </g>
   <g class="edge" data-id="B --&gt; D">
-  <polyline points="293.6,369.2 358.0,453.0 358.0,483.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  <polyline points="301.8,402.6 358.0,484.4 358.0,521.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
-    <rect x="338.9" y="439.0" width="38.2" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
-    <text x="358.0" y="453.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">Yes</text>
+    <rect x="338.9" y="470.4" width="38.2" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
+    <text x="358.0" y="484.4" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">Yes</text>
   </g>
   </g>
   <g class="edge" data-id="D --&gt; E">
-  <line x1="360.2" y1="534.0" x2="369.7" y2="643.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  <line x1="360.9" y1="572.0" x2="369.0" y2="643.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   </g>
   <g class="edge" data-id="E --&gt; F">
-  <line x1="372.0" y1="694.0" x2="372.0" y2="803.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  <line x1="372.0" y1="694.0" x2="372.0" y2="784.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   </g>
   <g class="edge" data-id="F --&gt; G">
-  <polyline points="342.4,845.4 184.0,933.0 184.0,963.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  <polyline points="324.3,855.4 184.0,933.0 184.0,963.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="164.9" y="919.0" width="38.2" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
     <text x="184.0" y="933.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">Yes</text>
   </g>
   </g>
   <g class="edge" data-id="F --&gt; H">
-  <polyline points="373.0,853.7 376.4,933.0 376.4,963.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  <polyline points="373.8,872.3 376.4,933.0 376.4,963.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   <g pointer-events="none">
     <rect x="358.4" y="919.0" width="36.0" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
     <text x="376.4" y="933.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">No</text>
   </g>
   </g>
   <g class="edge" data-id="H --&gt; D">
-  <polyline points="399.6,964.0 491.8,864.4 487.2,744.4 482.6,624.4 385.7,534.7" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  <polyline points="446.4,989.0 540.4,989.0 540.4,547.0 429.0,547.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
   </g>
   <g class="edge" data-id="G --&gt; I">
   <line x1="184.0" y1="1014.0" x2="184.0" y2="1123.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
@@ -65,16 +65,16 @@
   <text x="278.0" y="189.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Client Request</text>
   </g>
   <g class="node" data-id="B">
-  <polygon points="278.0,324.0 359.8,349.0 278.0,374.0 196.2,349.0" fill="#fbcfe8" stroke="#2d3748" stroke-width="2" />
-  <text x="278.0" y="349.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Payload Valid?</text>
+  <polygon points="278.0,324.0 389.6,368.0 278.0,412.0 166.4,368.0" fill="#fbcfe8" stroke="#2d3748" stroke-width="2" />
+  <text x="278.0" y="368.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Payload Valid?</text>
   </g>
   <g class="node" data-id="C">
-  <rect x="128.0" y="484.0" width="140.0" height="50.0" rx="30" ry="30" fill="#c4f1f9" stroke="#2d3748" stroke-width="2" />
-  <text x="198.0" y="509.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Reject</text>
+  <rect x="128.0" y="522.0" width="140.0" height="50.0" rx="30" ry="30" fill="#c4f1f9" stroke="#2d3748" stroke-width="2" />
+  <text x="198.0" y="547.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Reject</text>
   </g>
   <g class="node" data-id="D">
-  <rect x="288.0" y="484.0" width="140.0" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <text x="358.0" y="509.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Queue Job</text>
+  <rect x="288.0" y="522.0" width="140.0" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
+  <text x="358.0" y="547.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Queue Job</text>
   </g>
   <g class="node" data-id="E">
   <rect x="302.0" y="644.0" width="140.0" height="50.0" rx="8" ry="8" fill="#fed7aa" stroke="#2d3748" stroke-width="2" />
@@ -83,7 +83,7 @@
   <text x="372.0" y="669.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Worker</text>
   </g>
   <g class="node" data-id="F">
-  <polygon points="372.0,804.0 457.5,829.0 372.0,854.0 286.5,829.0" fill="#fbcfe8" stroke="#2d3748" stroke-width="2" />
+  <polygon points="372.0,785.0 491.0,829.0 372.0,873.0 253.0,829.0" fill="#fbcfe8" stroke="#2d3748" stroke-width="2" />
   <text x="372.0" y="829.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Render Success?</text>
   </g>
   <g class="node" data-id="G">

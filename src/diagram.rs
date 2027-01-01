@@ -4010,6 +4010,25 @@ fn compute_node_dimensions_from_lines(shape: NodeShape, lines: &[String]) -> (f3
     let mut width = raw_node_text_width(lines).max(NODE_WIDTH);
     let mut height = raw_node_text_height(lines).max(NODE_HEIGHT);
 
+    // Halfway to either tip a diamond only has half its width available.
+    // Keep the padded label inside that central rectangle.
+    if matches!(shape, NodeShape::Diamond) {
+        let text_width = lines
+            .iter()
+            .map(|line| {
+                line.chars()
+                    .map(|ch| match ch {
+                        'W' | 'M' | '@' => 14.0,
+                        c if c.is_ascii() => NODE_TEXT_CHAR_WIDTH,
+                        _ => 14.0,
+                    })
+                    .sum::<f32>()
+            })
+            .fold(0.0, f32::max);
+        width = width.max(2.0 * text_width + 16.0);
+        height = (2.0 * raw_node_text_height(lines)).max(88.0);
+    }
+
     if matches!(shape, NodeShape::Circle | NodeShape::DoubleCircle) {
         let size = width.max(height);
         width = size;

@@ -38,6 +38,8 @@ oxdraw --input flow.mmd
 oxdraw --input flow.mmd --edit
 ```
 
+For flowcharts, the editor matches node colors to the light or dark theme. Turn on **Properties → Pastel nodes** to restore the original colors. The editor remembers this preference in your browser. Switching palettes leaves your Mermaid source and custom node colors intact.
+
 ### Sharing
 
 To share your diagrams there are currently 2 options: 

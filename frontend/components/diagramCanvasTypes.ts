@@ -1,8 +1,10 @@
 'use client';
 
+import type { Palette } from "../lib/nodePalette";
 import type { CodeMapMapping, DiagramData, LayoutUpdate, Point } from "../lib/types";
 
 export interface DiagramCanvasProps {
+  palette: Palette;
   onAddNode?: () => void;
   addDisabled?: boolean;
   diagram: DiagramData;

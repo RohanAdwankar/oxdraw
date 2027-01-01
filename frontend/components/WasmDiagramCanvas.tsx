@@ -1,9 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import type { WheelEvent as ReactWheelEvent } from "react";
 import Icon from "./Icon";
+import { paintNodes } from "../lib/nodePalette";
 import type { DiagramCanvasProps } from "./diagramCanvasTypes";
 import { createWasmEditor, type WasmEditorCore } from "../lib/wasmEditor";
 import type { LayoutUpdate, Point } from "../lib/types";
@@ -150,7 +151,7 @@ export default function WasmDiagramCanvas({
   onNodeMove,
   onEdgeMove,
   onLayoutUpdate,
-  onSvgMarkupChange,
+  palette, onSvgMarkupChange,
   selectedNodeId,
   onSelectNode,
   onSelectEdge,
@@ -160,7 +161,9 @@ export default function WasmDiagramCanvas({
   const origin = useRef<Point | null>(null);
   const autoFit = useRef(true);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
-  const [svgMarkup, setSvgMarkup] = useState("");
+  const [rawSvg, setSvgMarkup] = useState("");
+  const svgMarkup = useMemo(() => paintNodes(rawSvg, diagram.nodes, palette), [rawSvg, diagram.nodes, palette]);
+  useEffect(() => { onSvgMarkupChange?.(svgMarkup); }, [onSvgMarkupChange, svgMarkup]);
   const [error, setError] = useState<string | null>(null);
   const [transform, setTransform] = useState({ x: 0, y: 0, scale: 1 });
   const coreRef = useRef<WasmEditorCore | null>(null);
@@ -172,8 +175,7 @@ export default function WasmDiagramCanvas({
     }
     const nextMarkup = coreRef.current.renderSvg();
     setSvgMarkup(nextMarkup);
-    onSvgMarkupChange?.(nextMarkup);
-  }, [onSvgMarkupChange]);
+  }, []);
 
   const fit = useCallback(() => {
     const box = wrapperRef.current;
@@ -222,7 +224,6 @@ export default function WasmDiagramCanvas({
         setError(null);
         const nextMarkup = core.renderSvg();
         setSvgMarkup(nextMarkup);
-        onSvgMarkupChange?.(nextMarkup);
       } catch (err) {
         if (cancelled) {
           return;
@@ -235,7 +236,7 @@ export default function WasmDiagramCanvas({
     return () => {
       cancelled = true;
     };
-  }, [diagram.background, diagram.source, onSvgMarkupChange]);
+  }, [diagram.background, diagram.source]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
