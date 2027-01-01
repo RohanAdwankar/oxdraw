@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="460" height="1010" viewBox="0 0 460 1010" font-family="Inter, system-ui, sans-serif">
+  <defs>
+        <marker id="arrow-end" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="strokeWidth">
+            <path d="M1,1 L6,4 L1,7 z" fill="context-stroke" />
+        </marker>
+        <marker id="arrow-start" markerWidth="8" markerHeight="8" refX="2" refY="4" orient="auto" markerUnits="strokeWidth">
+            <path d="M7,1 L2,4 L7,7 z" fill="context-stroke" />
+        </marker>
+  </defs>
+  <rect width="100%" height="100%" fill="white" />
+  <g class="edge" data-id="A --&gt; B">
+  <line x1="230.0" y1="130.0" x2="230.0" y2="220.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  </g>
+  <g class="edge" data-id="B --&gt; C">
+  <polyline points="204.0,298.8 150.0,369.0 150.0,399.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  <g pointer-events="none">
+    <rect x="130.9" y="355.0" width="38.2" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
+    <text x="150.0" y="369.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">Yes</text>
+  </g>
+  </g>
+  <g class="edge" data-id="B --&gt; D">
+  <polyline points="256.0,298.8 310.0,369.0 310.0,399.0" fill="none" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  <g pointer-events="none">
+    <rect x="292.0" y="355.0" width="36.0" height="28.0" rx="6" ry="6" fill="white" fill-opacity="0.96" stroke="#2d3748" stroke-width="1" />
+    <text x="310.0" y="369.0" fill="#2d3748" font-size="13" text-anchor="middle" dominant-baseline="middle" xml:space="preserve">No</text>
+  </g>
+  </g>
+  <g class="edge" data-id="C --&gt; E">
+  <line x1="150.0" y1="450.0" x2="150.0" y2="559.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  </g>
+  <g class="edge" data-id="E --&gt; F">
+  <line x1="150.0" y1="610.0" x2="150.0" y2="719.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  </g>
+  <g class="edge" data-id="F --&gt; G">
+  <line x1="150.0" y1="770.0" x2="150.0" y2="879.0" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow-end)" />
+  </g>
+  <g class="node" data-id="A">
+  <rect x="160.0" y="80.0" width="140.0" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
+  <path class="node-icon" aria-hidden="true" transform="translate(172.0 96.0) scale(0.75)" d="M2 3h20v14H2Z M12 17v4m-5 0h10" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="242.0" y="105.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Client</text>
+  </g>
+  <g class="node" data-id="B">
+  <polygon points="230.0,221.0 341.6,265.0 230.0,309.0 118.4,265.0" fill="#fbcfe8" stroke="#2d3748" stroke-width="2" />
+  <text x="230.0" y="265.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Payload valid?</text>
+  </g>
+  <g class="node" data-id="C">
+  <rect x="80.0" y="400.0" width="140.0" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
+  <path class="node-icon" aria-hidden="true" transform="translate(92.0 416.0) scale(0.75)" d="M2 4h20v6H2Z M2 14h20v6H2Z M6 7h1m-1 10h1" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="162.0" y="425.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Queue job</text>
+  </g>
+  <g class="node" data-id="D">
+  <rect x="240.0" y="400.0" width="140.0" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
+  <path class="node-icon" aria-hidden="true" transform="translate(252.0 416.0) scale(0.75)" d="M12 3 22 21H2Z M12 10v4m0 3v.3" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="322.0" y="425.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Show error</text>
+  </g>
+  <g class="node" data-id="E">
+  <rect x="80.0" y="560.0" width="140.0" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
+  <path class="node-icon" aria-hidden="true" transform="translate(92.0 576.0) scale(0.75)" d="M14 2 3 14h8l-1 8 11-12h-8Z" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="162.0" y="585.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">AWS Lambda</text>
+  </g>
+  <g class="node" data-id="F">
+  <rect x="80.0" y="720.0" width="140.0" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
+  <path class="node-icon" aria-hidden="true" transform="translate(92.0 736.0) scale(0.75)" d="M3 6a9 3 0 1 0 18 0 9 3 0 1 0-18 0v12a9 3 0 0 0 18 0V6 M3 12a9 3 0 0 0 18 0" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="162.0" y="745.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Postgres</text>
+  </g>
+  <g class="node" data-id="G">
+  <rect x="80.0" y="880.0" width="140.0" height="50.0" rx="30" ry="30" fill="#c4f1f9" stroke="#2d3748" stroke-width="2" />
+  <path class="node-icon" aria-hidden="true" transform="translate(92.0 896.0) scale(0.75)" d="M3 12l6 6L21 5" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="162.0" y="905.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Done</text>
+  </g>
+</svg>
