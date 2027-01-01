@@ -171,7 +171,9 @@ impl Diagram {
             return parse_gantt_diagram(lines.collect(), &definition);
         }
 
-        let direction = parse_graph_header(&header)?;
+        let mut statements = split_statements(&header).into_iter();
+        let direction = parse_graph_header(&statements.next().unwrap())?;
+        let lines = statements.chain(lines);
 
         let mut nodes = HashMap::new();
         let mut order = Vec::new();
@@ -234,14 +236,15 @@ impl Diagram {
                 continue;
             }
 
-            if let Some(edge) = parse_edge_line(
+            let parsed = parse_edge_line(
                 line,
                 &mut nodes,
                 &mut order,
                 &mut node_membership,
                 &mut subgraph_stack,
-            )? {
-                edges.push(edge);
+            )?;
+            if !parsed.is_empty() {
+                edges.extend(parsed);
                 continue;
             }
 
@@ -684,37 +687,49 @@ impl Diagram {
                         }
                         svg.push_str("  </text>\n");
                     }
-                } else if lines.len() == 1 {
-                    write!(
-                        svg,
-                        "  <text x=\"{:.1}\" y=\"{:.1}\" fill=\"{}\" font-size=\"14\" text-anchor=\"middle\" dominant-baseline=\"middle\">{}</text>\n",
-                        position.x,
-                        position.y,
-                        text_color,
-                        escape_xml(&lines[0])
-                    )?;
                 } else {
-                    let start_y =
-                        position.y - NODE_TEXT_LINE_HEIGHT * (lines.len() as f32 - 1.0) / 2.0;
-                    write!(
-                        svg,
-                        "  <text x=\"{:.1}\" fill=\"{}\" font-size=\"14\" text-anchor=\"middle\">\n",
-                        position.x, text_color
-                    )?;
-                    for (idx, line_text) in lines.iter().enumerate() {
-                        let line_y = start_y + NODE_TEXT_LINE_HEIGHT * idx as f32;
+                    let mut text_x = position.x;
+                    if let Some(path) = icons::for_label(node.shape, &lines, node.width) {
+                        // Use existing padding to keep routes and saved positions fixed.
+                        let left = position.x - node.width / 2.0 + 12.0;
+                        let top = position.y - 9.0;
+                        writeln!(
+                            svg,
+                            r#"  <path class="node-icon" aria-hidden="true" transform="translate({left:.1} {top:.1}) scale(0.75)" d="{path}" fill="none" stroke="{stroke_color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />"#
+                        )?;
+                        text_x += 12.0;
+                    }
+                    if lines.len() == 1 {
                         write!(
                             svg,
-                            "    <tspan x=\"{:.1}\" y=\"{:.1}\" dominant-baseline=\"middle\">{}</tspan>\n",
-                            position.x,
-                            line_y,
-                            escape_xml(line_text)
+                            "  <text x=\"{:.1}\" y=\"{:.1}\" fill=\"{}\" font-size=\"14\" text-anchor=\"middle\" dominant-baseline=\"middle\">{}</text>\n",
+                            text_x,
+                            position.y,
+                            text_color,
+                            escape_xml(&lines[0])
                         )?;
+                    } else {
+                        let start_y =
+                            position.y - NODE_TEXT_LINE_HEIGHT * (lines.len() as f32 - 1.0) / 2.0;
+                        write!(
+                            svg,
+                            "  <text x=\"{:.1}\" fill=\"{}\" font-size=\"14\" text-anchor=\"middle\">\n",
+                            text_x, text_color
+                        )?;
+                        for (idx, line_text) in lines.iter().enumerate() {
+                            let line_y = start_y + NODE_TEXT_LINE_HEIGHT * idx as f32;
+                            write!(
+                                svg,
+                                "    <tspan x=\"{:.1}\" y=\"{:.1}\" dominant-baseline=\"middle\">{}</tspan>\n",
+                                text_x,
+                                line_y,
+                                escape_xml(line_text)
+                            )?;
+                        }
+                        svg.push_str("  </text>\n");
                     }
-                    svg.push_str("  </text>\n");
                 }
             }
-
             svg.push_str("  </g>\n");
         }
 
@@ -3044,7 +3059,11 @@ impl Diagram {
                 "{} {}|{}| {}",
                 edge.from,
                 edge.kind.connector(edge.arrow),
-                label,
+                if label.contains(['|', ';']) {
+                    format!("\"{label}\"")
+                } else {
+                    label.clone()
+                },
                 edge.to
             )
         } else {
@@ -4009,6 +4028,25 @@ fn raw_node_text_height(lines: &[String]) -> f32 {
 fn compute_node_dimensions_from_lines(shape: NodeShape, lines: &[String]) -> (f32, f32) {
     let mut width = raw_node_text_width(lines).max(NODE_WIDTH);
     let mut height = raw_node_text_height(lines).max(NODE_HEIGHT);
+
+    // Halfway to either tip a diamond only has half its width available.
+    // Keep the padded label inside that central rectangle.
+    if matches!(shape, NodeShape::Diamond) {
+        let text_width = lines
+            .iter()
+            .map(|line| {
+                line.chars()
+                    .map(|ch| match ch {
+                        'W' | 'M' | '@' => 14.0,
+                        c if c.is_ascii() => NODE_TEXT_CHAR_WIDTH,
+                        _ => 14.0,
+                    })
+                    .sum::<f32>()
+            })
+            .fold(0.0, f32::max);
+        width = width.max(2.0 * text_width + 16.0);
+        height = (2.0 * raw_node_text_height(lines)).max(88.0);
+    }
 
     if matches!(shape, NodeShape::Circle | NodeShape::DoubleCircle) {
         let size = width.max(height);
@@ -6038,10 +6076,6 @@ fn parse_node_line(
     node_membership: &mut HashMap<String, Vec<String>>,
     subgraph_stack: &mut Vec<SubgraphBuilder>,
 ) -> Result<bool> {
-    if line.contains("-->") || line.contains("-.->") {
-        return Ok(false);
-    }
-
     let spec = match NodeSpec::parse(line) {
         Ok(spec) => spec,
         Err(_) => return Ok(false),
@@ -6053,83 +6087,167 @@ fn parse_node_line(
     Ok(true)
 }
 
+// Byte offsets of syntax outside quoted text, node shapes and edge labels.
+fn syntax_offsets(line: &str) -> impl Iterator<Item = usize> + '_ {
+    let mut quoted = false;
+    let mut escaped = false;
+    let mut pipe = false;
+    let mut depth = 0usize;
+    line.char_indices().filter_map(move |(i, ch)| {
+        if escaped {
+            escaped = false;
+            return None;
+        }
+        match ch {
+            '\\' if quoted => escaped = true,
+            '"' => quoted = !quoted,
+            _ if quoted => (),
+            '|' if depth == 0 => pipe = !pipe,
+            _ if pipe => (),
+            '[' | '(' | '{' => depth += 1,
+            ']' | ')' | '}' => depth = depth.saturating_sub(1),
+            _ if depth == 0 => return Some(i),
+            _ => (),
+        }
+        None
+    })
+}
+
+#[test]
+fn grouped_chains_respect_quoted_delimiters() {
+    let d = Diagram::parse(
+        r#"graph TD; A -->|"x|y"| B --> C & D["a & b"]
+ E["x --> y"]"#,
+    )
+    .unwrap();
+    assert_eq!(d.nodes.len(), 5);
+    assert_eq!(d.edges.len(), 3);
+    assert_eq!(d.edges[0].label.as_deref(), Some("x|y"));
+    assert_eq!(d.edges[1].from, "B");
+    assert_eq!(d.edges[2].to, "D");
+    assert_eq!(Diagram::parse(&d.to_definition()).unwrap().edges.len(), 3);
+}
+
+fn node_group(text: &str) -> Vec<&str> {
+    let mut start = 0;
+    let mut group = Vec::new();
+    for offset in syntax_offsets(text).filter(|&i| text[i..].starts_with('&')) {
+        group.push(text[start..offset].trim());
+        start = offset + 1;
+    }
+    group.push(text[start..].trim());
+    group
+}
+
 fn parse_edge_line(
     line: &str,
     nodes: &mut HashMap<String, Node>,
     order: &mut Vec<String>,
     node_membership: &mut HashMap<String, Vec<String>>,
     subgraph_stack: &mut Vec<SubgraphBuilder>,
-) -> Result<Option<Edge>> {
-    const EDGE_PATTERNS: [(&str, EdgeKind, EdgeArrowDirection, Option<&str>); 3] = [
-        ("-.->", EdgeKind::Dashed, EdgeArrowDirection::Forward, None),
-        (
-            "-->",
-            EdgeKind::Solid,
-            EdgeArrowDirection::Forward,
-            Some("--"),
-        ),
-        ("---", EdgeKind::Solid, EdgeArrowDirection::None, Some("--")),
-    ];
-
-    let mut parts = None;
-    for (pattern, kind, arrow, inline_prefix) in EDGE_PATTERNS {
-        if let Some((lhs, rhs)) = line.split_once(pattern) {
-            parts = Some((lhs.trim(), rhs.trim(), kind, arrow, inline_prefix));
-            break;
+) -> Result<Vec<Edge>> {
+    let mut consumed = 0;
+    let mut connectors = syntax_offsets(line)
+        .filter_map(|i| {
+            if i < consumed {
+                return None;
+            }
+            let tail = &line[i..];
+            let pattern = ["-.->", "-->", "---"]
+                .into_iter()
+                .find(|p| tail.starts_with(p))?;
+            consumed = i + pattern.len();
+            Some((i, pattern))
+        })
+        .peekable();
+    let mut result = Vec::new();
+    let mut start = 0;
+    while let Some((i, pattern)) = connectors.next() {
+        let end = connectors.peek().map_or(line.len(), |&(j, _)| j);
+        let mut left = line[start..i].trim();
+        let mut right = line[i + pattern.len()..end].trim();
+        let mut label = None;
+        if let Some(rest) = right.strip_prefix('|') {
+            let mut quoted = false;
+            let mut escaped = false;
+            let close = rest
+                .find(|ch| {
+                    if escaped {
+                        escaped = false;
+                        return false;
+                    }
+                    match ch {
+                        '\\' if quoted => escaped = true,
+                        '"' => quoted = !quoted,
+                        '|' if !quoted => return true,
+                        _ => (),
+                    }
+                    false
+                })
+                .ok_or_else(|| anyhow!("edge label missing closing '|' in line: '{line}'"))?;
+            label = Some(rest[..close].trim().trim_matches('"').to_string());
+            right = rest[close + 1..].trim();
         }
-    }
-
-    let Some((lhs, rhs, kind, mut arrow, inline_prefix)) = parts else {
-        return Ok(None);
-    };
-
-    let mut label: Option<String> = None;
-    let mut from_buffer: Option<String> = None;
-    let mut from_segment = lhs;
-    let rhs_clean = if let Some(rest) = rhs.strip_prefix('|') {
-        let Some(end_idx) = rest.find('|') else {
-            bail!("edge label missing closing '|' in line: '{line}'");
-        };
-        let label_text = rest[..end_idx].trim();
-        let target = rest[end_idx + 1..].trim();
-        label = Some(label_text.trim_matches('"').to_string());
-        target
-    } else {
-        if let Some(prefix) = inline_prefix {
-            if let Some((maybe_from, inline_label)) = extract_inline_label(from_segment, prefix) {
-                label = Some(inline_label);
-                from_buffer = Some(maybe_from);
+        if left.is_empty() || right.is_empty() {
+            bail!("missing endpoint in {line}");
+        }
+        start = line[..end].trim_end().len() - right.len();
+        // The middle node may also introduce the next inline edge label.
+        if connectors.peek().is_some() {
+            if let Some((from, _)) = extract_inline_label(right, "--") {
+                right = &right[..from.len()];
+            }
+            right = right.trim_end_matches('<').trim_end();
+        }
+        if label.is_none() && pattern != "-.->" {
+            if let Some((from, text)) = extract_inline_label(left, "--") {
+                left = &left[..from.len()];
+                label = Some(text);
             }
         }
-        if let Some(buffer) = &from_buffer {
-            from_segment = buffer.as_str();
+        let arrow = if pattern == "---" {
+            EdgeArrowDirection::None
+        } else if let Some(rest) = left.strip_suffix('<') {
+            left = rest.trim_end();
+            EdgeArrowDirection::Both
+        } else {
+            EdgeArrowDirection::Forward
+        };
+        let kind = if pattern == "-.->" {
+            EdgeKind::Dashed
+        } else {
+            EdgeKind::Solid
+        };
+        let mut intern = |raw: &str| -> Result<String> {
+            let (id, _) = intern_node(raw, nodes, order)?;
+            record_node_membership(&id, subgraph_stack, node_membership);
+            Ok(id)
+        };
+        let sources = node_group(left)
+            .into_iter()
+            .map(&mut intern)
+            .collect::<Result<Vec<_>>>()?;
+        for target in node_group(right) {
+            let to = intern(target)?;
+            for from in &sources {
+                result.push(Edge {
+                    from: from.clone(),
+                    to: to.clone(),
+                    label: label.clone(),
+                    kind,
+                    arrow,
+                });
+            }
         }
-        rhs
-    };
-
-    if let (EdgeArrowDirection::Forward, Some(rest)) = (arrow, from_segment.strip_suffix('<')) {
-        arrow = EdgeArrowDirection::Both;
-        from_segment = rest.trim_end();
     }
-
-    let (from_id, _) = intern_node(from_segment, nodes, order)?;
-    record_node_membership(&from_id, subgraph_stack, node_membership);
-
-    let (to_id, _) = intern_node(rhs_clean, nodes, order)?;
-    record_node_membership(&to_id, subgraph_stack, node_membership);
-
-    Ok(Some(Edge {
-        from: from_id,
-        to: to_id,
-        label,
-        kind,
-        arrow,
-    }))
+    Ok(result)
 }
-
 fn extract_inline_label(segment: &str, prefix: &str) -> Option<(String, String)> {
     let trimmed = segment.trim_end();
-    let Some(prefix_pos) = trimmed.rfind(prefix) else {
+    let Some(prefix_pos) = syntax_offsets(trimmed)
+        .filter(|&i| trimmed[i..].starts_with(prefix))
+        .last()
+    else {
         return None;
     };
 
