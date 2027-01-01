@@ -955,7 +955,7 @@ impl Diagram {
                 "  <text x=\"{:.1}\" y=\"{:.1}\" fill=\"#64748b\" font-size=\"16\" text-anchor=\"middle\">{}</text>\n",
                 x,
                 axis_bottom + 32.0,
-                escape_xml(&format_gantt_day(day, &gantt.date_format))
+                escape_xml(&format_gantt_tick(day, &gantt.date_format))
             )?;
         }
 
@@ -5480,13 +5480,11 @@ fn resolve_gantt_start_expr(
     if let Some(rest) = strip_prefix_case_insensitive(expr.trim(), "after") {
         let mut latest: Option<f64> = None;
         for dep in rest.split_whitespace() {
-            {
-                let end = known_ends.get(dep)?;
-                latest = Some(match latest {
-                    Some(current) => current.max(*end),
-                    None => *end,
-                });
-            }
+            let end = known_ends.get(dep)?;
+            latest = Some(match latest {
+                Some(current) => current.max(*end),
+                None => *end,
+            });
         }
         return latest;
     }
@@ -5505,13 +5503,11 @@ fn resolve_gantt_end_expr(
     if let Some(rest) = strip_prefix_case_insensitive(trimmed, "until") {
         let mut earliest: Option<f64> = None;
         for dep in rest.split_whitespace() {
-            {
-                let start = known_starts.get(dep)?;
-                earliest = Some(match earliest {
-                    Some(current) => current.min(*start),
-                    None => *start,
-                });
-            }
+            let start = known_starts.get(dep)?;
+            earliest = Some(match earliest {
+                Some(current) => current.min(*start),
+                None => *start,
+            });
         }
         return earliest;
     }
@@ -5603,6 +5599,15 @@ fn parse_gantt_duration_days(value: &str) -> Option<f64> {
     }
 
     None
+}
+
+// Keep axis labels compact without discarding seconds from saved tasks.
+fn format_gantt_tick(day: f64, date_format: &str) -> String {
+    let mut label = format_gantt_day(day, date_format);
+    if date_format.eq_ignore_ascii_case("HH:mm:ss") {
+        label.truncate(5);
+    }
+    label
 }
 
 pub(crate) fn format_gantt_day(day: f64, date_format: &str) -> String {
