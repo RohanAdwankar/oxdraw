@@ -6057,6 +6057,21 @@ fn syntax_offsets(line: &str) -> impl Iterator<Item = usize> + '_ {
     })
 }
 
+#[test]
+fn grouped_chains_respect_quoted_delimiters() {
+    let d = Diagram::parse(
+        r#"graph TD; A -->|"x|y"| B --> C & D["a & b"]
+ E["x --> y"]"#,
+    )
+    .unwrap();
+    assert_eq!(d.nodes.len(), 5);
+    assert_eq!(d.edges.len(), 3);
+    assert_eq!(d.edges[0].label.as_deref(), Some("x|y"));
+    assert_eq!(d.edges[1].from, "B");
+    assert_eq!(d.edges[2].to, "D");
+    assert_eq!(Diagram::parse(&d.to_definition()).unwrap().edges.len(), 3);
+}
+
 fn node_group(text: &str) -> Vec<&str> {
     let mut start = 0;
     let mut group = Vec::new();
@@ -6075,12 +6090,17 @@ fn parse_edge_line(
     node_membership: &mut HashMap<String, Vec<String>>,
     subgraph_stack: &mut Vec<SubgraphBuilder>,
 ) -> Result<Vec<Edge>> {
+    let mut consumed = 0;
     let mut connectors = syntax_offsets(line)
         .filter_map(|i| {
+            if i < consumed {
+                return None;
+            }
             let tail = &line[i..];
             let pattern = ["-.->", "-->", "---"]
                 .into_iter()
                 .find(|p| tail.starts_with(p))?;
+            consumed = i + pattern.len();
             Some((i, pattern))
         })
         .peekable();
@@ -6111,6 +6131,9 @@ fn parse_edge_line(
                 .ok_or_else(|| anyhow!("edge label missing closing '|' in line: '{line}'"))?;
             label = Some(rest[..close].trim().trim_matches('"').to_string());
             right = rest[close + 1..].trim();
+        }
+        if left.is_empty() || right.is_empty() {
+            bail!("missing endpoint in {line}");
         }
         start = line[..end].trim_end().len() - right.len();
         // The middle node may also introduce the next inline edge label.
@@ -6789,19 +6812,4 @@ graph TD
         );
         assert_eq!(diagram.nodes["B"].label, "Validate");
     }
-}
-
-#[test]
-fn grouped_chains_respect_quoted_delimiters() {
-    let d = Diagram::parse(
-        r#"graph TD; A -->|"x|y"| B --> C & D["a & b"]
- E["x --> y"]"#,
-    )
-    .unwrap();
-    assert_eq!(d.nodes.len(), 5);
-    assert_eq!(d.edges.len(), 3);
-    assert_eq!(d.edges[0].label.as_deref(), Some("x|y"));
-    assert_eq!(d.edges[1].from, "B");
-    assert_eq!(d.edges[2].to, "D");
-    assert_eq!(Diagram::parse(&d.to_definition()).unwrap().edges.len(), 3);
 }
