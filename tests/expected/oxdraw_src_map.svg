@@ -83,11 +83,13 @@
   </g>
   <g class="node" data-id="D">
   <rect x="228.0" y="560.0" width="148.8" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <text x="302.4" y="585.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">LLM API Call</text>
+  <path class="node-icon" aria-hidden="true" transform="translate(240.0 576.0) scale(0.75)" d="M2 7h20l-4-4m4 4-4 4 M22 17H2l4 4m-4-4 4-4" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="314.4" y="585.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">LLM API Call</text>
   </g>
   <g class="node" data-id="E">
   <rect x="194.7" y="720.0" width="215.4" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <text x="302.4" y="745.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">JSON Response Parsing</text>
+  <path class="node-icon" aria-hidden="true" transform="translate(206.7 736.0) scale(0.75)" d="M2 7h20l-4-4m4 4-4 4 M22 17H2l4 4m-4-4 4-4" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="314.4" y="745.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">JSON Response Parsing</text>
   </g>
   <g class="node" data-id="F">
   <polygon points="302.4,861.0 451.0,905.0 302.4,949.0 153.8,905.0" fill="#fbcfe8" stroke="#2d3748" stroke-width="2" />
@@ -107,10 +109,12 @@
   </g>
   <g class="node" data-id="J">
   <rect x="392.5" y="560.0" width="185.8" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <text x="485.4" y="585.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Launch Web Server</text>
+  <path class="node-icon" aria-hidden="true" transform="translate(404.5 576.0) scale(0.75)" d="M5 2h14v20H5Z M8 6h8M8 10h8M8 18h1" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="497.4" y="585.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Launch Web Server</text>
   </g>
   <g class="node" data-id="K">
   <rect x="422.1" y="720.0" width="193.2" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <text x="518.7" y="745.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Serve Diagram &amp; UI</text>
+  <path class="node-icon" aria-hidden="true" transform="translate(434.1 736.0) scale(0.75)" d="M2 3h20v14H2Z M12 17v4m-5 0h10" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="530.7" y="745.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Serve Diagram &amp; UI</text>
   </g>
 </svg>

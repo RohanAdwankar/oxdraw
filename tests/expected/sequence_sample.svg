@@ -62,7 +62,8 @@
   </g>
   <g class="node" data-id="A">
   <rect x="196.2" y="164.0" width="163.6" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <text x="278.0" y="189.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Client Request</text>
+  <path class="node-icon" aria-hidden="true" transform="translate(208.2 180.0) scale(0.75)" d="M2 3h20v14H2Z M12 17v4m-5 0h10" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="290.0" y="189.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Client Request</text>
   </g>
   <g class="node" data-id="B">
   <polygon points="278.0,324.0 389.6,368.0 278.0,412.0 166.4,368.0" fill="#fbcfe8" stroke="#2d3748" stroke-width="2" />
@@ -74,7 +75,8 @@
   </g>
   <g class="node" data-id="D">
   <rect x="288.0" y="522.0" width="140.0" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <text x="358.0" y="547.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Queue Job</text>
+  <path class="node-icon" aria-hidden="true" transform="translate(300.0 538.0) scale(0.75)" d="M2 4h20v6H2Z M2 14h20v6H2Z M6 7h1m-1 10h1" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="370.0" y="547.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Queue Job</text>
   </g>
   <g class="node" data-id="E">
   <rect x="302.0" y="644.0" width="140.0" height="50.0" rx="8" ry="8" fill="#fed7aa" stroke="#2d3748" stroke-width="2" />
@@ -92,10 +94,12 @@
   </g>
   <g class="node" data-id="H">
   <rect x="306.4" y="964.0" width="140.0" height="50.0" rx="8" ry="8" fill="#fde68a" stroke="#2d3748" stroke-width="2" />
-  <text x="376.4" y="989.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Retry</text>
+  <path class="node-icon" aria-hidden="true" transform="translate(318.4 980.0) scale(0.75)" d="M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0 M12 6v6l4 3" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="388.4" y="989.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Retry</text>
   </g>
   <g class="node" data-id="I">
   <rect x="113.3" y="1124.0" width="141.4" height="50.0" rx="30" ry="30" fill="#c4f1f9" stroke="#2d3748" stroke-width="2" />
-  <text x="184.0" y="1149.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Send 200 OK</text>
+  <path class="node-icon" aria-hidden="true" transform="translate(125.3 1140.0) scale(0.75)" d="M3 12l6 6L21 5" fill="none" stroke="#2d3748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="196.0" y="1149.0" fill="#1a202c" font-size="14" text-anchor="middle" dominant-baseline="middle">Send 200 OK</text>
   </g>
 </svg>

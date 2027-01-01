@@ -107,6 +107,12 @@ oxdraw --input docs/architecture.md
 
 ## Features
 
+### Automatic node icons
+
+Rectangles and stadiums get a small line icon when their label contains a recognized engineering term and there is room beside the text. For example, `Client` gets a monitor, `Postgres` a database, and `Show error` a warning triangle. Explicit images take priority.
+
+Matching is local and case-insensitive. Punctuation separates words, so `API-Gateway` matches `API Gateway`. Longer phrases win, then the first matching group in [the icon list](src/icons.rs). These are best-effort hints. They leave the Mermaid source and layout unchanged.
+
 ### CLI Flags
 
 | Flag | Description |

@@ -684,37 +684,49 @@ impl Diagram {
                         }
                         svg.push_str("  </text>\n");
                     }
-                } else if lines.len() == 1 {
-                    write!(
-                        svg,
-                        "  <text x=\"{:.1}\" y=\"{:.1}\" fill=\"{}\" font-size=\"14\" text-anchor=\"middle\" dominant-baseline=\"middle\">{}</text>\n",
-                        position.x,
-                        position.y,
-                        text_color,
-                        escape_xml(&lines[0])
-                    )?;
                 } else {
-                    let start_y =
-                        position.y - NODE_TEXT_LINE_HEIGHT * (lines.len() as f32 - 1.0) / 2.0;
-                    write!(
-                        svg,
-                        "  <text x=\"{:.1}\" fill=\"{}\" font-size=\"14\" text-anchor=\"middle\">\n",
-                        position.x, text_color
-                    )?;
-                    for (idx, line_text) in lines.iter().enumerate() {
-                        let line_y = start_y + NODE_TEXT_LINE_HEIGHT * idx as f32;
+                    let mut text_x = position.x;
+                    if let Some(path) = icons::for_label(node.shape, &lines, node.width) {
+                        // Use existing padding to keep routes and saved positions fixed.
+                        let left = position.x - node.width / 2.0 + 12.0;
+                        let top = position.y - 9.0;
+                        writeln!(
+                            svg,
+                            r#"  <path class="node-icon" aria-hidden="true" transform="translate({left:.1} {top:.1}) scale(0.75)" d="{path}" fill="none" stroke="{stroke_color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />"#
+                        )?;
+                        text_x += 12.0;
+                    }
+                    if lines.len() == 1 {
                         write!(
                             svg,
-                            "    <tspan x=\"{:.1}\" y=\"{:.1}\" dominant-baseline=\"middle\">{}</tspan>\n",
-                            position.x,
-                            line_y,
-                            escape_xml(line_text)
+                            "  <text x=\"{:.1}\" y=\"{:.1}\" fill=\"{}\" font-size=\"14\" text-anchor=\"middle\" dominant-baseline=\"middle\">{}</text>\n",
+                            text_x,
+                            position.y,
+                            text_color,
+                            escape_xml(&lines[0])
                         )?;
+                    } else {
+                        let start_y =
+                            position.y - NODE_TEXT_LINE_HEIGHT * (lines.len() as f32 - 1.0) / 2.0;
+                        write!(
+                            svg,
+                            "  <text x=\"{:.1}\" fill=\"{}\" font-size=\"14\" text-anchor=\"middle\">\n",
+                            text_x, text_color
+                        )?;
+                        for (idx, line_text) in lines.iter().enumerate() {
+                            let line_y = start_y + NODE_TEXT_LINE_HEIGHT * idx as f32;
+                            write!(
+                                svg,
+                                "    <tspan x=\"{:.1}\" y=\"{:.1}\" dominant-baseline=\"middle\">{}</tspan>\n",
+                                text_x,
+                                line_y,
+                                escape_xml(line_text)
+                            )?;
+                        }
+                        svg.push_str("  </text>\n");
                     }
-                    svg.push_str("  </text>\n");
                 }
             }
-
             svg.push_str("  </g>\n");
         }
 
