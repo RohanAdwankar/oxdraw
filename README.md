@@ -121,6 +121,7 @@ Matching is local and case-insensitive. Punctuation separates words, so `API-Gat
 | `-o, --output <PATH>` | Write the rendered asset to a specific path; pass `-` to stream SVG to stdout. Defaults to `<input>.svg` (or `<input>.<format>` if an explicit format is chosen) and `out.svg` when reading from stdin. |
 | `--png` | Shorthand for `--output-format png` |
 | `--scale <FACTOR>` | Scale multiplier for PNG rasterization (default `10.0`); values must be greater than zero. Ignored for SVG output. |
+| `--margin <PIXELS>` | Empty space around the diagram (default `80`). Flowcharts only, and ignored by `--code-map`. |
 | `--edit` | Launch the interactive editor pointing at the supplied diagram instead of emitting an asset once. |
 | `--serve-host <ADDR>` | Override the bind address used while `--edit` is active (default `127.0.0.1`). |
 | `--serve-port <PORT>` | Override the HTTP port while `--edit` is active (default `5151`). |

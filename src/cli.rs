@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 #[cfg(feature = "server")]
 use oxdraw::serve::{ServeArgs, run_serve};
 use oxdraw::utils::split_source_and_overrides;
-use oxdraw::{Diagram, LayoutOverrides};
+use oxdraw::{Diagram, LAYOUT_MARGIN, LayoutOverrides};
 
 const DEFAULT_NEW_DIAGRAM_NAME: &str = "diagram.mmd";
 
@@ -49,6 +49,14 @@ pub struct RenderArgs {
     /// Scale factor when rasterizing PNG output.
     #[arg(long = "scale", default_value_t = 10.0)]
     scale: f32,
+
+    /// Empty space around the diagram in pixels (flowcharts only).
+    #[arg(
+        long = "margin",
+        default_value_t = LAYOUT_MARGIN,
+        conflicts_with_all = ["edit", "new"]
+    )]
+    margin: f32,
 
     /// Launch the interactive editor instead of rendering once.
     #[arg(
@@ -528,6 +536,7 @@ async fn run_new(cli: RenderArgs) -> Result<()> {
         output_format: None,
         png: false,
         scale,
+        margin: LAYOUT_MARGIN,
         edit: true,
         new: false,
         serve_host,
@@ -986,6 +995,9 @@ fn run_render(cli: RenderArgs) -> Result<()> {
     if format == OutputFormat::Png && cli.scale <= 0.0 {
         bail!("--scale must be greater than zero for PNG output");
     }
+    if !cli.margin.is_finite() || cli.margin < 0.0 {
+        bail!("--margin must be zero or greater");
+    }
 
     let definition_raw = load_definition(&input_source)?;
     let (definition_body, overrides) = match &input_source {
@@ -1002,9 +1014,14 @@ fn run_render(cli: RenderArgs) -> Result<()> {
 
     let output_bytes = match format {
         OutputFormat::Svg => diagram
-            .render_svg(&cli.background_color, override_ref)?
+            .render_svg_with_margin(&cli.background_color, override_ref, cli.margin)?
             .into_bytes(),
-        OutputFormat::Png => diagram.render_png(&cli.background_color, override_ref, cli.scale)?,
+        OutputFormat::Png => diagram.render_png_with_margin(
+            &cli.background_color,
+            override_ref,
+            cli.scale,
+            cli.margin,
+        )?,
     };
 
     write_output(output_dest, &output_bytes, cli.quiet)?;

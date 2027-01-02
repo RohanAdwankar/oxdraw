@@ -293,17 +293,30 @@ impl Diagram {
         background: &str,
         overrides: Option<&LayoutOverrides>,
     ) -> Result<String> {
+        self.render_svg_with_margin(background, overrides, LAYOUT_MARGIN)
+    }
+
+    /// Like `render_svg`, with `margin` pixels of empty space around the diagram.
+    /// Gantt charts have a fixed layout and ignore it.
+    pub fn render_svg_with_margin(
+        &self,
+        background: &str,
+        overrides: Option<&LayoutOverrides>,
+        margin: f32,
+    ) -> Result<String> {
         if let DiagramKind::Gantt(gantt) = &self.kind {
             return self.render_gantt_svg(gantt, background, overrides);
         }
 
         let layout = self.layout(overrides)?;
-        let geometry = align_geometry(
+        let geometry = align_geometry_with_margin(
             &layout.final_positions,
             &layout.final_routes,
             &self.edges,
             &self.subgraphs,
             &self.nodes,
+            overrides,
+            margin,
         )?;
 
         let mut clip_defs = String::new();
@@ -402,11 +415,11 @@ impl Diagram {
                 }
             }
 
-            let (stroke_width_value, dash_pattern, stroke_opacity) = match effective_kind {
-                EdgeKind::Solid => (2.0_f32, None, 1.0_f32),
-                EdgeKind::Dashed => (2.0_f32, Some("8 6"), 1.0_f32),
-                EdgeKind::Thick => (4.0_f32, None, 1.0_f32),
-                EdgeKind::Invisible => (0.0_f32, None, 0.0_f32),
+            let stroke_width_value = edge_stroke_width(effective_kind);
+            let (dash_pattern, stroke_opacity) = match effective_kind {
+                EdgeKind::Solid | EdgeKind::Thick => (None, 1.0_f32),
+                EdgeKind::Dashed => (Some("8 6"), 1.0_f32),
+                EdgeKind::Invisible => (None, 0.0_f32),
             };
 
             let stroke_width_attr = if stroke_width_value <= 0.0 {
@@ -743,11 +756,23 @@ impl Diagram {
         overrides: Option<&LayoutOverrides>,
         scale: f32,
     ) -> Result<Vec<u8>> {
+        self.render_png_with_margin(background, overrides, scale, LAYOUT_MARGIN)
+    }
+
+    /// Like `render_png`, with `margin` pixels of empty space around the diagram.
+    /// The margin is scaled too.
+    pub fn render_png_with_margin(
+        &self,
+        background: &str,
+        overrides: Option<&LayoutOverrides>,
+        scale: f32,
+        margin: f32,
+    ) -> Result<Vec<u8>> {
         if scale <= 0.0 {
             bail!("scale must be greater than zero when rendering PNG output");
         }
 
-        let svg = self.render_svg(background, overrides)?;
+        let svg = self.render_svg_with_margin(background, overrides, margin)?;
 
         let mut options = resvg::usvg::Options::default();
         options.font_family = "Inter".to_string();
@@ -4669,6 +4694,97 @@ pub fn align_geometry(
     subgraphs: &[Subgraph],
     nodes: &HashMap<String, Node>,
 ) -> Result<Geometry> {
+    align_geometry_with_margin(
+        positions,
+        routes,
+        edges,
+        subgraphs,
+        nodes,
+        None,
+        LAYOUT_MARGIN,
+    )
+}
+
+/// SVG's default miter limit: a sharp corner reaches at most this many half strokes out.
+const MITER_LIMIT: f32 = 4.0;
+
+fn edge_stroke_width(kind: EdgeKind) -> f32 {
+    match kind {
+        EdgeKind::Solid | EdgeKind::Dashed => 2.0,
+        EdgeKind::Thick => 4.0,
+        EdgeKind::Invisible => 0.0,
+    }
+}
+
+/// How far the 2px border of a node is painted outside of its box.
+fn node_border_overflow(shape: NodeShape) -> f32 {
+    match shape {
+        NodeShape::Rectangle
+        | NodeShape::Stadium
+        | NodeShape::Circle
+        | NodeShape::DoubleCircle
+        | NodeShape::Subroutine
+        | NodeShape::Cylinder => 1.0,
+        NodeShape::Diamond
+        | NodeShape::Hexagon
+        | NodeShape::Parallelogram
+        | NodeShape::ParallelogramAlt
+        | NodeShape::Trapezoid
+        | NodeShape::TrapezoidAlt
+        | NodeShape::Asymmetric => MITER_LIMIT,
+    }
+}
+
+/// Bounds of an edge including its stroke and arrowheads.
+fn painted_route_bounds(
+    route: &[Point],
+    kind: EdgeKind,
+    arrow: EdgeArrowDirection,
+) -> Option<Rect> {
+    let stroke_width = edge_stroke_width(kind);
+    if stroke_width <= 0.0 {
+        return None;
+    }
+
+    // The arrowheads are 6 strokes wide
+    let arrow_overflow = stroke_width * 3.0;
+    let last = route.len().saturating_sub(1);
+    let mut bounds = None;
+    for (index, point) in route.iter().enumerate() {
+        let overflow = if (index == 0 && arrow.marker_start())
+            || (index == last && arrow.marker_end())
+        {
+            arrow_overflow
+        } else if index == 0 || index == last {
+            stroke_width / 2.0
+        } else {
+            let axis_aligned =
+                |other: Point| (point.x - other.x).abs() < 0.05 || (point.y - other.y).abs() < 0.05;
+            if axis_aligned(route[index - 1]) && axis_aligned(route[index + 1]) {
+                stroke_width / 2.0
+            } else {
+                stroke_width / 2.0 * MITER_LIMIT
+            }
+        };
+        expand_bounds(&mut bounds, node_rect(*point, 0.0, 0.0).inflate(overflow));
+    }
+    bounds
+}
+
+/// `margin` is measured from the layout bounds. It grows where needed so that strokes
+/// painted outside of those bounds still fit on the canvas.
+fn align_geometry_with_margin(
+    positions: &HashMap<String, Point>,
+    routes: &HashMap<String, Vec<Point>>,
+    edges: &[Edge],
+    subgraphs: &[Subgraph],
+    nodes: &HashMap<String, Node>,
+    overrides: Option<&LayoutOverrides>,
+    margin: f32,
+) -> Result<Geometry> {
+    if !margin.is_finite() || margin < 0.0 {
+        bail!("margin must be zero or greater");
+    }
     if positions.is_empty() {
         bail!("diagram does not declare any nodes");
     }
@@ -4743,11 +4859,67 @@ pub fn align_geometry(
         bail!("unable to compute diagram bounds");
     }
 
-    let width = (max_x - min_x).max(fallback_width) + LAYOUT_MARGIN * 2.0;
-    let height = (max_y - min_y).max(fallback_height) + LAYOUT_MARGIN * 2.0;
+    let mut painted = Rect {
+        min_x,
+        max_x,
+        min_y,
+        max_y,
+    };
+    let mut include = |rect: Rect| {
+        painted.min_x = painted.min_x.min(rect.min_x);
+        painted.max_x = painted.max_x.max(rect.max_x);
+        painted.min_y = painted.min_y.min(rect.min_y);
+        painted.max_y = painted.max_y.max(rect.max_y);
+    };
+    for (id, point) in positions {
+        if let Some(node) = nodes.get(id) {
+            let overflow = node_border_overflow(node.shape);
+            include(node_rect(*point, node.width, node.height).inflate(overflow));
+        }
+    }
+    for edge in edges {
+        let identifier = edge_identifier(edge);
+        let Some(route) = routes.get(&identifier) else {
+            continue;
+        };
+        let style = overrides.and_then(|overrides| overrides.edge_styles.get(&identifier));
+        let kind = style.and_then(|style| style.line).unwrap_or(edge.kind);
+        let arrow = style.and_then(|style| style.arrow).unwrap_or(edge.arrow);
+        if let Some(bounds) = painted_route_bounds(route, kind, arrow) {
+            include(bounds);
+        }
+        if let Some(label) = &edge.label {
+            let lines = normalize_label_lines(label);
+            if !lines.is_empty() {
+                let (box_width, box_height) = measure_label_box(&lines);
+                let center = label_center_for_route(route);
+                include(node_rect(center, box_width, box_height).inflate(0.5));
+            }
+        }
+    }
+    for sg in &unshifted_subgraphs {
+        include(
+            Rect {
+                min_x: sg.x,
+                max_x: sg.x + sg.width,
+                min_y: sg.y,
+                max_y: sg.y + sg.height,
+            }
+            .inflate(1.0),
+        );
+    }
 
-    let shift_x = LAYOUT_MARGIN - min_x;
-    let shift_y = LAYOUT_MARGIN - min_y;
+    let shift_x = margin.max(min_x - painted.min_x) - min_x;
+    let shift_y = margin.max(min_y - painted.min_y) - min_y;
+
+    // The size is rounded when it is written, so round up to not cut off the last pixel
+    let width =
+        ((max_x - min_x).max(fallback_width) + margin * 2.0).max((painted.max_x + shift_x).ceil());
+    let height =
+        ((max_y - min_y).max(fallback_height) + margin * 2.0).max((painted.max_y + shift_y).ceil());
+    if !width.is_finite() || !height.is_finite() {
+        bail!("diagram dimensions are not finite; try a smaller margin");
+    }
 
     let mut shifted_positions = HashMap::new();
     for (id, point) in positions {
