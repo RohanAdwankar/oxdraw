@@ -284,7 +284,6 @@ impl ServeState {
                         edges: Vec::new(),
                         subgraphs: Vec::new(),
                         node_membership: HashMap::new(),
-                        margin: LAYOUT_MARGIN,
                     }
                 } else {
                     return Err(e);
@@ -796,7 +795,6 @@ async fn get_diagram(
         &diagram.edges,
         &diagram.subgraphs,
         &diagram.nodes,
-        diagram.margin,
     )
     .map_err(internal_error)?;
 

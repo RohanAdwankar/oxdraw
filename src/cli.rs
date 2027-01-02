@@ -1005,8 +1005,7 @@ fn run_render(cli: RenderArgs) -> Result<()> {
         InputSource::Stdin => (definition_raw.clone(), LayoutOverrides::default()),
     };
 
-    let mut diagram = Diagram::parse(&definition_body)?;
-    diagram.margin = cli.margin;
+    let diagram = Diagram::parse(&definition_body)?;
     let override_ref = if overrides.is_empty() {
         None
     } else {
@@ -1015,9 +1014,14 @@ fn run_render(cli: RenderArgs) -> Result<()> {
 
     let output_bytes = match format {
         OutputFormat::Svg => diagram
-            .render_svg(&cli.background_color, override_ref)?
+            .render_svg_with_margin(&cli.background_color, override_ref, cli.margin)?
             .into_bytes(),
-        OutputFormat::Png => diagram.render_png(&cli.background_color, override_ref, cli.scale)?,
+        OutputFormat::Png => diagram.render_png_with_margin(
+            &cli.background_color,
+            override_ref,
+            cli.scale,
+            cli.margin,
+        )?,
     };
 
     write_output(output_dest, &output_bytes, cli.quiet)?;
